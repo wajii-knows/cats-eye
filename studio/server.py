@@ -1,4 +1,4 @@
-"""PeakCut web server. Run with:  python -m studio.server
+"""Cat's Eye web server. Run with:  python -m studio.server
 
 Public pages:  /  /login  /signup          The app:  /app  (signed-in users only)
 Everything under /api, /media and /oauth needs a session, except /api/auth/* and /api/public."""
@@ -22,8 +22,8 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 
 from . import admin as admins
 from . import account, load
-from . import (accounts, ai, alerts, auth, config, creators, ctx, db, jobs, live, media, posting,
-               profiles, render, safe, transcribe, usage)
+from . import (accounts, ai, alerts, auth, brain, campaigns, config, creators, ctx, db, jobs, live, media, posting,
+               profiles, render, safe, styles, transcribe, usage)
 
 from . import tools as _tools  # noqa: E402
 
@@ -111,8 +111,9 @@ class Gate:
             # Only the upload may be big. Everything else is a small form, and is cut off at 256 KB whatever its
             # headers claim, so nobody can fill the server's memory by posting junk (signed in or not).
             piece = method == "PUT" and path.startswith("/api/upload/")
+            is_logo = method == "POST" and path.startswith("/api/campaigns/") and path.endswith("/logo")
             cap = ((min(config.MAX_UPLOAD_MB, config.UPLOAD_PART_MB) if piece else config.MAX_UPLOAD_MB) + 8) * 1024 * 1024 \
-                if path == "/api/upload" or piece else 256 * 1024
+                if path == "/api/upload" or piece else (6 * 1024 * 1024 if is_logo else 256 * 1024)
             try:
                 if int(req.headers.get("content-length") or 0) > cap:
                     return await deny(413, f"That file is too big. The limit is {config.MAX_UPLOAD_MB} MB." if path == "/api/upload" else "That request is too large.")
@@ -150,7 +151,7 @@ class Gate:
             # must have been asked for by its real address (a number, "localhost", or the address in settings),
             # so another website cannot reach it through a made-up name that points at this machine.
             if not _own_address(req.headers.get("host", "")):
-                return await deny(403, "Open PeakCut by its own address.")
+                return await deny(403, "Open Cat's Eye by its own address.")
             if path == "/" or path == "/reset" or path.startswith("/auth/"):
                 return await deny(303, "", redirect="/app")
             if path.startswith("/api/auth/") and path != "/api/auth/me":
@@ -686,7 +687,10 @@ def status(request: Request):
             "tour": not accounts.settings()["tour_done"],
             "youtube": accounts.youtube_ready(), "connect": {p: accounts.can_connect(p) for p in accounts.PLATFORM_NAMES}, "max_upload_mb": config.MAX_UPLOAD_MB, "upload_part_mb": config.UPLOAD_PART_MB, "max_batch": config.MAX_ACTIVE_JOBS_PER_USER,
             "snapshots_enabled": flags.is_on("PEAKCUT_SNAPSHOTS"), "ai_image_input": ai.capabilities()["image_input"],
-            "styles": {k: v["label"] for k, v in render.STYLES.items()}, "layouts": render.LAYOUTS}
+            "styles": {k: v["label"] for k, v in render.STYLES.items()}, "layouts": render.LAYOUTS,
+            "languages": brain.CAPTION_LANGUAGES,
+            "custom_styles": styles.list_styles(), "style_presets": styles.PRESETS,
+            "campaigns": campaigns.list_campaigns()}
 
 
 # ================================================================ videos
@@ -1759,16 +1763,130 @@ def apps_put(request: Request, body: dict = Body(...)):
         raise HTTPException(400, str(e))
 
 
+@app.get("/api/styles")
+def styles_list():
+    return styles.all_with_presets()
+
+
+@app.post("/api/styles")
+def styles_create(body: dict = Body(...)):
+    try:
+        return styles.create(body)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.put("/api/styles/{sid}")
+def styles_update(sid: str, body: dict = Body(...)):
+    try:
+        updated = styles.update(sid, body)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if not updated:
+        raise HTTPException(404, "No such style")
+    return updated
+
+
+@app.delete("/api/styles/{sid}")
+def styles_delete(sid: str):
+    if not styles.delete(sid):
+        raise HTTPException(404, "No such style")
+    return {"ok": True}
+
+
+@app.get("/api/campaigns")
+def campaigns_list():
+    return {"campaigns": campaigns.list_campaigns()}
+
+
+@app.post("/api/campaigns")
+def campaigns_create(body: dict = Body(...)):
+    try:
+        return campaigns.create(body)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.put("/api/campaigns/{cid}")
+def campaigns_update(cid: str, body: dict = Body(...)):
+    try:
+        updated = campaigns.update(cid, body)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if not updated:
+        raise HTTPException(404, "No such campaign")
+    return updated
+
+
+@app.delete("/api/campaigns/{cid}")
+def campaigns_delete(cid: str):
+    if not campaigns.delete(cid):
+        raise HTTPException(404, "No such campaign")
+    return {"ok": True}
+
+
+@app.post("/api/campaigns/{cid}/logo")
+def campaigns_logo_upload(cid: str, file: UploadFile = File(...)):
+    if not campaigns.get(cid):
+        raise HTTPException(404, "No such campaign")
+    raw = file.file.read(campaigns.MAX_LOGO_BYTES + 1)
+    try:
+        camp = campaigns.save_logo(cid, raw, file.filename or "logo.png")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if not camp:
+        raise HTTPException(404, "No such campaign")
+    return camp
+
+
+@app.get("/api/campaigns/{cid}/logo")
+def campaigns_logo_get(cid: str):
+    p = campaigns.logo_path(cid)
+    if not p:
+        raise HTTPException(404)
+    return FileResponse(p)
+
+
+@app.delete("/api/campaigns/{cid}/logo")
+def campaigns_logo_delete(cid: str):
+    if not campaigns.delete_logo(cid):
+        raise HTTPException(404, "No such campaign")
+    return {"ok": True}
+
+
+@app.get("/api/posts")
+def list_posts(account: str = "", campaign: str = ""):
+    return {"posts": posting.list_posts(account=account, campaign=campaign)}
+
+
 @app.post("/api/posts")
 def add_posts(body: dict = Body(...)):
     job = jobs.get(str(body.get("job")))
     clip = next((c for c in job["clips"] if c["id"] == body.get("clip")), None) if job else None
     if not clip or clip.get("status") != "done":
         raise HTTPException(404, "That clip is not ready")
-    made = posting.enqueue(job, clip, [str(a) for a in body.get("accounts", [])][:20], now=bool(body.get("now")))
+    try:
+        made = posting.enqueue(
+            job,
+            clip,
+            [str(a) for a in body.get("accounts", [])][:20],
+            now=bool(body.get("now")),
+            due_at=body.get("due_at"),
+            campaign_id=str(body.get("campaign_id") or ""),
+        )
+    except ValueError as e:
+        raise HTTPException(400, str(e))
     if not made:
         raise HTTPException(400, "Nothing was queued. Pick at least one account this clip has not already gone to.")
-    return {"queued": len(made)}
+    return {"queued": len(made), "posts": [{k: v for k, v in p.items() if k != "user"} for p in made]}
+
+
+@app.post("/api/posts/{pid}/reschedule")
+def post_reschedule(pid: str, body: dict = Body(...)):
+    try:
+        return posting.reschedule(pid, body.get("due_at"))
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e))
 
 
 @app.post("/api/posts/{pid}/{action}")
@@ -1793,7 +1911,7 @@ def test_alert():
         auth_problem = str(e)
     if auth_problem:
         raise HTTPException(429, auth_problem)
-    problems = alerts.send("PeakCut: test message. Alerts are working.")
+    problems = alerts.send("Cat's Eye: test message. Alerts are working.")
     if problems:
         raise HTTPException(400, "; ".join(problems))
     return {"ok": True}

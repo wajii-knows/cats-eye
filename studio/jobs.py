@@ -11,7 +11,7 @@ import traceback
 import uuid
 from pathlib import Path
 
-from . import brain, config, creators, ctx, flags, load, media, render, roman, safe, timeutil, transcribe, usage
+from . import brain, campaigns, config, creators, ctx, flags, load, media, render, roman, safe, styles, timeutil, transcribe, usage
 
 class _FairQueue:
     """Whose video is next. Each person has their own line and the lines take turns, so someone who adds ten
@@ -134,8 +134,8 @@ _by_user: dict = {}                       # user -> {job id: job}: listing one p
 _lock = threading.RLock()
 on_clip_ready: list = []   # callbacks (job, clip), run once when a clip first finishes
 
-DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 35, "style": "bounce", "layout": "blur", "quality": 720,
-            "range_start": None, "range_end": None}
+DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 35, "style": "bounce", "style_id": "", "language": "auto",
+            "campaign_id": "", "layout": "blur", "quality": 720, "range_start": None, "range_end": None}
 
 
 LIMITS = {"max_clips": (1, 20), "min_len": (5, 120), "max_len": (10, 180), "quality": (360, 1080)}
@@ -154,6 +154,11 @@ def clean_options(options) -> dict:
             v = v if v in render.STYLES else DEFAULTS["style"]
         elif k == "layout":
             v = v if v in render.LAYOUTS else DEFAULTS["layout"]
+        elif k == "language":
+            lang = str(v).strip().lower()
+            v = lang if lang in brain.CAPTION_LANGUAGES else "auto"
+        elif k in ("style_id", "campaign_id"):
+            v = str(v).strip()[:60]
         else:                                    # range_start, range_end: seconds into the video
             v = float(v)
             if not math.isfinite(v) or v < 0:
@@ -347,14 +352,27 @@ def create(source: dict, options: dict, enqueue=True, creator=None, kind="video"
     c = creators.get(creator) if creator else None
     if c:
         d = creators.root(c["id"]) / ("live" if kind == "live" else "videos") / jid
-        base = {**DEFAULTS, **{k: c[k] for k in ("max_clips", "min_len", "max_len", "style", "layout")}}
+        base = {**DEFAULTS, **{k: c.get(k, DEFAULTS[k]) for k in ("max_clips", "min_len", "max_len", "style", "layout", "style_id", "language", "campaign_id")}}
     else:
         d, base, creator = config.user_dir(ctx.uid()) / "jobs" / jid, dict(DEFAULTS), None
     d.mkdir(parents=True)
     opts = {**base, **clean_options(options)}
+    camp_id = opts.get("campaign_id") or ""
+    if camp_id:
+        camp = campaigns.get(camp_id)
+        if camp:
+            if not opts.get("style_id") and camp.get("style_id"):
+                opts["style_id"] = camp["style_id"]
+            if (not opts.get("language") or opts["language"] == "auto") and camp.get("language") and camp["language"] != "auto":
+                opts["language"] = camp["language"]
+    if opts.get("style_id"):
+        sc = styles.resolve(opts["style_id"])
+        if sc and "layout" not in (options or {}):
+            opts["layout"] = sc["layout"]
     if opts["min_len"] >= opts["max_len"]:
         opts["min_len"] = max(5, opts["max_len"] - 5)
-    job = {"id": jid, "user": ctx.uid(), "kind": kind, "creator": creator, "dir": str(d), "created": time.time(), "source": source,
+    job = {"id": jid, "user": ctx.uid(), "kind": kind, "creator": creator, "campaign_id": camp_id,
+           "dir": str(d), "created": time.time(), "source": source,
            "options": opts, "status": "queued", "stage": "Waiting", "progress": 0.0,
            "title": source.get("name", ""), "uploader": "", "duration": 0, "clips": [], "error": None, "ai": {}}
     with _lock:
@@ -512,9 +530,15 @@ def request_render(jid, cid, changes: dict):
         raise ValueError("Those times aren't valid.")
     if not 3 <= new["end"] - new["start"] <= 180:
         raise ValueError("A clip can be 3 to 180 seconds long.")
-    for k in ("hook", "title", "description", "style", "layout"):
+    for k in ("hook", "title", "description", "style", "layout", "style_id", "language", "campaign_id"):
         if k in changes:
-            new[k] = str(changes[k])[:{"hook": 60, "title": 100, "description": 2000}.get(k, 20)]
+            new[k] = str(changes[k])[:{"hook": 60, "title": 100, "description": 2000, "style_id": 60, "campaign_id": 60}.get(k, 20)]
+    if "language" in new:
+        new["language"] = new["language"] if new["language"] in brain.CAPTION_LANGUAGES else "auto"
+    if changes.get("style_id"):
+        sc = styles.resolve(changes["style_id"])
+        if sc and "layout" not in changes:
+            new["layout"] = sc["layout"]
     if new.get("style") not in render.STYLES:
         new["style"] = DEFAULTS["style"]
     if new.get("layout") not in render.LAYOUTS:
@@ -537,29 +561,64 @@ def render_one(job, clip, words):
         src = Path(clip["src"]) if clip.get("src") else Path(job["source_path"])
         if not clip.get("src"):
             clip["end"] = min(clip["end"], job["duration"])
+
+        opts = job.get("options") or {}
+        camp_id = clip.get("campaign_id") or job.get("campaign_id") or opts.get("campaign_id") or ""
+        camp = campaigns.get(camp_id) if camp_id else None
+        style_id = clip.get("style_id") or opts.get("style_id") or (camp.get("style_id") if camp else "") or ""
+        style_cfg = styles.resolve(style_id) if style_id else None
+        overlay_cfg = campaigns.overlay_for(camp_id) if camp_id else None
+
+        if camp and camp.get("hashtags"):
+            existing_tags = list(clip.get("hashtags") or [])
+            seen_tags = {str(x).lstrip("#").lower() for x in existing_tags}
+            for ht in camp["hashtags"]:
+                if ht.lower() not in seen_tags:
+                    existing_tags.append(ht)
+                    seen_tags.add(ht.lower())
+            clip["hashtags"] = existing_tags[:15]
+
+        target_lang = str(clip.get("language") or opts.get("language") or (camp.get("language") if camp else "") or "auto").lower()
+        if target_lang not in brain.CAPTION_LANGUAGES:
+            target_lang = "auto"
+
         local = dict(clip, start=clip["start"] - off, end=clip["end"] - off, hook=roman.to_roman(clip.get("hook") or ""))
+        if style_cfg and style_cfg.get("layout"):
+            local["layout"] = style_cfg["layout"]
         if not local.get("facecam_box"):
             vis_box = (job.get("visuals") or {}).get("facecam_box")
             if vis_box:
                 local["facecam_box"] = vis_box
         if clip.get("shots"):
             local["shots"] = [dict(s, start=round(s["start"] - off, 2), end=round(s["end"] - off, 2)) for s in clip["shots"]]
-        span = [round(clip["start"], 2), round(clip["end"], 2), "en2"]      # "en2": captions made always-English
-        if clip.get("fixed_for") == span and clip.get("fixed_words") and not any(
-                roman.needs_roman(w.get("w", "")) for w in clip["fixed_words"]):
-            raw = clip["fixed_words"]          # already tidied for this exact span: no second AI call
+
+        span = [round(clip["start"], 2), round(clip["end"], 2), "en2", target_lang]
+        if clip.get("fixed_for") == span and clip.get("fixed_words") and (
+            target_lang not in ("auto", "", "en", "hi", "ur")
+            or not any(roman.needs_roman(w.get("w", "")) for w in clip["fixed_words"])
+        ):
+            raw = clip["fixed_words"]          # already prepared for this exact span & language: no second AI call
         else:
             raw = [w for w in words if clip["start"] - 1 <= w["s"] <= clip["end"] + 1]
             try:
                 usage.set_context(job.get("creator"), job.get("title") or "")
                 raw = brain.english_captions(raw, job.get("lang") or "", job.get("title") or "",
                                              youtube_english=lambda: _english_part(job, clip))
+                if target_lang and target_lang != "auto":
+                    raw, new_hook, new_title = brain.translate_clip_text(raw, clip.get("hook") or "", clip.get("title") or "", target_lang)
+                    if new_hook:
+                        local["hook"] = roman.to_roman(new_hook) if target_lang in ("en", "hi", "ur") else new_hook
+                        clip["hook"] = new_hook
+                    if new_title:
+                        clip["title"] = new_title
                 clip.update(fixed_words=raw, fixed_for=span)
             except Exception:  # noqa: BLE001 - captions still render with the words as heard
                 pass
-        # the last word on it: whatever was said, nothing is drawn in Hindi or Urdu script
-        near = [dict(w, s=w["s"] - off, e=w["e"] - off) for w in roman.words(raw)]
-        out = render.render_clip(src, d / "clips", clip["id"], local, near, job["width"], job["height"])
+
+        word_list = roman.words(raw) if target_lang in ("auto", "", "en", "hi", "ur") else raw
+        near = [dict(w, s=w["s"] - off, e=w["e"] - off) for w in word_list]
+        out = render.render_clip(src, d / "clips", clip["id"], local, near, job["width"], job["height"],
+                                 style_cfg=style_cfg, overlay_cfg=overlay_cfg)
         clip.update(out, status="done", version=clip.get("version", 0) + 1, error=None)
         post = {k: clip[k] for k in ("title", "description", "hashtags", "hook", "start", "end", "score", "shots") if k in clip}
         (d / "clips" / f"{clip['id']}.json").write_text(json.dumps(post, indent=1), encoding="utf-8")
@@ -955,7 +1014,9 @@ def _run_job_body(job, d, o, src, t0, notes, sctx):
                     if c.get("shots"):
                         c["shots"] = timeutil.shift_shots(c["shots"], shift)
                     c.update(id=f"clip{len(job['clips']) + 1:02d}", start=round(c["start"] + shift, 2),
-                             end=round(c["end"] + shift, 2), style=o["style"], layout=o["layout"], status="queued", version=0)
+                             end=round(c["end"] + shift, 2), style=o["style"], style_id=o.get("style_id", ""),
+                             language=o.get("language", "auto"), campaign_id=job.get("campaign_id", ""),
+                             layout=o["layout"], status="queued", version=0)
                     job["clips"].append(c)
                     futures.append((renders.submit(ctx.bind(make), c, list(words)), c))
                 job["ai"] = {"model": model, "tokens": tokens, "note": "", "log": notes[-5:]}
@@ -1128,6 +1189,9 @@ def _run_job_body(job, d, o, src, t0, notes, sctx):
                         start=round(c["start"] + shift0, 2),
                         end=round(c["end"] + shift0, 2),
                         style=o["style"],
+                        style_id=o.get("style_id", ""),
+                        language=o.get("language", "auto"),
+                        campaign_id=job.get("campaign_id", ""),
                         layout=o["layout"],
                         status="queued",
                         version=0,

@@ -1,4 +1,5 @@
 """Post queue: decides when each finished clip goes to which account, posts it, and tracks views."""
+import math
 import secrets
 import threading
 import time
@@ -6,7 +7,7 @@ from pathlib import Path
 
 import json
 
-from . import accounts, alerts, config, creators, ctx, jobs, live
+from . import accounts, alerts, campaigns, config, creators, ctx, jobs, live
 
 _lock = threading.RLock()
 _FILE = config.DATA_DIR / "posts.json"
@@ -54,8 +55,25 @@ def _next_slot(account_id, gap_min, cap):
     return t
 
 
-def enqueue(job, clip, account_ids, now=False) -> list:
+def _next_hour_slot(hour: int) -> float:
+    now = time.time()
+    lt = time.localtime(now)
+    cand = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, max(0, min(23, int(hour))), 0, 0, 0, 0, -1))
+    if cand <= now + 60:
+        lt2 = time.localtime(now + 86400)
+        cand = time.mktime((lt2.tm_year, lt2.tm_mon, lt2.tm_mday, max(0, min(23, int(hour))), 0, 0, 0, 0, -1))
+    return cand
+
+
+def enqueue(job, clip, account_ids, now=False, due_at=None, campaign_id: str = "") -> list:
     c = creators.get(job["creator"]) or creators.DEFAULTS
+    camp_id = str(campaign_id or clip.get("campaign_id") or job.get("campaign_id") or "")
+    parsed_due = None
+    if due_at is not None and not now:
+        parsed_due = float(due_at)
+        if not math.isfinite(parsed_due) or parsed_due <= 0:
+            raise ValueError("Invalid schedule time.")
+        parsed_due = max(time.time(), parsed_due)
     made = []
     with _lock:
         for aid in account_ids:
@@ -65,27 +83,38 @@ def enqueue(job, clip, account_ids, now=False) -> list:
             if any(p["job"] == job["id"] and p["clip"] == clip["id"] and p["account"] == aid
                    and p["status"] in OPEN + ("posted",) for p in _mine()):
                 continue  # never post the same clip to the same account twice
-            due = time.time() if now else _next_slot(aid, c["post_gap_min"], c["daily_cap"])
+            due = time.time() if now else (parsed_due if parsed_due is not None else _next_slot(aid, c["post_gap_min"], c["daily_cap"]))
             p = {"id": secrets.token_hex(8), "user": ctx.uid(), "job": job["id"], "clip": clip["id"], "creator": job["creator"],
-                 "account": aid, "account_name": acc["name"], "platform": acc["platform"], "status": "scheduled",
-                 "due_at": due, "created": time.time(), "title": clip.get("title") or clip.get("hook") or "Clip",
+                 "campaign_id": camp_id, "account": aid, "account_name": acc["name"], "platform": acc["platform"],
+                 "status": "scheduled", "due_at": due, "created": time.time(),
+                 "title": clip.get("title") or clip.get("hook") or "Clip",
                  "score": clip.get("score", 0), "tries": 0, "url": "", "remote_id": "", "error": None, "views": None}
             _posts.append(p)
             made.append(p)
         _save()
     for p in made:
         _mirror(p)
+    ctx.bump()
     return made
 
 
 def on_clip_ready(job, clip):
     """Called once when a clip first finishes rendering."""
+    camp_id = clip.get("campaign_id") or job.get("campaign_id") or ""
+    if camp_id:
+        camp = campaigns.get(camp_id)
+        if camp and camp.get("active") and camp.get("autopost") and camp.get("accounts"):
+            if clip.get("score", 0) >= int(camp.get("min_score", 75)):
+                due = _next_hour_slot(camp["schedule_hour"]) if int(camp.get("schedule_hour", -1)) >= 0 else None
+                made = enqueue(job, clip, camp["accounts"], due_at=due, campaign_id=camp_id)
+                if made:
+                    creators.log(job["creator"], f"Campaign '{camp['name']}' queued for {len(made)} account(s): {clip.get('title') or clip.get('hook')}")
     c = creators.get(job["creator"])
     if not c or not c["autopost"] or not c["accounts"]:
         return
     if clip.get("score", 0) < c["post_min_score"]:
         return  # includes hand-made clips (score 0): those wait for you to press Post
-    made = enqueue(job, clip, c["accounts"])
+    made = enqueue(job, clip, c["accounts"], campaign_id=camp_id)
     if made:
         creators.log(c["id"], f"Queued for {len(made)} account(s): {clip.get('title') or clip.get('hook')}")
 
@@ -184,6 +213,7 @@ def cancel(pid):
         p["status"] = "cancelled"
         _save()
     _mirror(p)
+    ctx.bump()
 
 
 def retry(pid):
@@ -194,6 +224,45 @@ def retry(pid):
         p.update(status="scheduled", due_at=time.time(), tries=0, error=None)
         _save()
     _mirror(p)
+    ctx.bump()
+
+
+def reschedule(pid: str, due_at: float) -> dict:
+    ts = float(due_at)
+    if not math.isfinite(ts) or ts <= 0:
+        raise ValueError("Invalid schedule time.")
+    with _lock:
+        p = next((p for p in _mine() if p["id"] == pid), None)
+        if not p or p["status"] != "scheduled":
+            raise ValueError("Only scheduled posts can be rescheduled.")
+        p["due_at"] = max(time.time(), ts)
+        _save()
+        out = {k: v for k, v in p.items() if k != "user"}
+    _mirror(p)
+    ctx.bump()
+    return out
+
+
+def list_posts(account: str = "", campaign: str = "") -> list:
+    items = _mine()
+    if account:
+        items = [p for p in items if p.get("account") == account]
+    if campaign:
+        items = [p for p in items if p.get("campaign_id") == campaign]
+    cnames = {c["id"]: c["name"] for c in creators.all_creators()}
+    camp_names = {c["id"]: c["name"] for c in campaigns.list_campaigns()}
+    out = []
+    for p in items:
+        row = {k: v for k, v in p.items() if k != "user"}
+        row["creator_name"] = cnames.get(p.get("creator") or "", "")
+        row["campaign_name"] = camp_names.get(p.get("campaign_id") or "", "")
+        j = jobs.get(p.get("job"))
+        clip = next((k for k in j["clips"] if k["id"] == p.get("clip")), None) if j else None
+        if clip and clip.get("cover"):
+            row["cover"] = f"/media/{p['job']}/{clip['cover']}"
+        out.append(row)
+    out.sort(key=lambda r: float(r.get("posted_at") or r.get("due_at") or 0.0))
+    return out
 
 
 def overview() -> dict:
@@ -238,7 +307,7 @@ def overview() -> dict:
 
 def digest_text() -> str:
     o = overview()
-    lines = ["PeakCut daily summary"]
+    lines = ["Cat's Eye daily summary"]
     for r in o["creators"]:
         lines.append(f"- {r['name']}: {r['state']}, {r['clips_today']} clips today, {r['posted_today']} posted today, "
                      f"{r['queued']} waiting, {r['failed']} failed, {r['views']} views")

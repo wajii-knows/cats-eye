@@ -904,6 +904,47 @@ dialog[open]{animation:fadein .16s ease}
 .colab-safe-badge{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--r-sm);font-size:13px;font-weight:500}
 .colab-safe-badge.safe{background:rgba(52,211,153,.12);color:#34D399;border:1px solid rgba(52,211,153,.3)}
 .colab-safe-badge.unsafe{background:rgba(245,158,11,.12);color:var(--brand);border:1px solid rgba(245,158,11,.3)}
+/* ---------- Styles Studio, Campaigns & Weekly Schedule */
+.studio-split{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+@media (max-width:960px){.studio-split{grid-template-columns:1fr}}
+.p916-wrap{position:sticky;top:76px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.p916{position:relative;width:270px;height:480px;border-radius:16px;overflow:hidden;background:#0b0d13;border:1px solid var(--line-2);user-select:none}
+.p916-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(245,158,11,.18),#11131a 72%);filter:blur(10px);transform:scale(1.1)}
+.p916-gp{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:152px;background:linear-gradient(135deg,#1d2433,#141923);display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
+.p916.lay-crop .p916-gp,.p916.cam-corner .p916-gp{top:0;bottom:0;height:100%;transform:none}
+.p916.lay-zoom .p916-gp{height:250px}
+.p916.cam-top .p916-cam-half{position:absolute;left:0;right:0;top:0;height:38%;background:linear-gradient(160deg,#292118,#1a1510);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--brand);font-weight:700;letter-spacing:.06em;border-bottom:2px solid rgba(255,255,255,.08)}
+.p916.cam-top .p916-gp{top:38%;bottom:0;height:62%;transform:none}
+.p916.cam-bottom .p916-gp{top:0;height:62%;transform:none}
+.p916.cam-bottom .p916-cam-half{position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(160deg,#292118,#1a1510);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--brand);font-weight:700;letter-spacing:.06em;border-top:2px solid rgba(255,255,255,.08)}
+.p916-pip{position:absolute;background:linear-gradient(145deg,#332717,#1e1710);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fde68a;border:3px solid var(--brand)}
+.p916-pip.circle{border-radius:50%}
+.p916-pip.rounded{border-radius:14px}
+.p916-pip.rect{border-radius:3px}
+.p916-hook{position:absolute;left:50%;transform:translate(-50%,-50%);padding:5px 12px;border-radius:8px;font-weight:800;text-align:center;max-width:86%;line-height:1.15;z-index:3}
+.p916-cap{position:absolute;left:50%;transform:translate(-50%,-50%);text-align:center;font-weight:900;max-width:90%;line-height:1.15;z-index:3;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.p916-cap.box,.p916-cap.pill{background:#14100E;padding:4px 10px;border-radius:10px}
+.p916-cap.box{border-radius:4px}
+.p916-logo{position:absolute;max-width:96px;max-height:56px;object-fit:contain;z-index:4;pointer-events:none}
+.p916-small{position:absolute;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9);white-space:nowrap;z-index:4}
+.box-guide{position:relative;width:272px;height:153px;background:var(--frame);border:1px solid var(--line-2);border-radius:10px;overflow:hidden;margin-top:8px}
+.box-guide-rect{position:absolute;border:2px solid var(--brand);background:rgba(245,158,11,.18);pointer-events:none;font-size:10px;color:#fff;font-weight:700;padding:2px 5px}
+.style-list,.camp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.style-card,.camp-card{background:var(--frame-2);border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .15s ease,background-color .15s ease}
+.style-card:hover,.camp-card:hover{border-color:var(--line-2)}
+.style-card.on,.camp-card.on{border-color:var(--brand)}
+.cal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(140px,1fr));gap:10px;overflow-x:auto}
+.cal-day{background:var(--frame);border:1px solid var(--line);border-radius:var(--r);min-height:240px;display:flex;flex-direction:column}
+.cal-day.today{border-color:var(--brand)}
+.cal-dh{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);font-weight:600}
+.cal-day.today .cal-dh{color:var(--brand)}
+.cal-list{padding:8px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cal-item{background:var(--frame-2);border:1px solid var(--line);border-radius:8px;padding:7px;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.cal-item img{width:100%;height:78px;object-fit:cover;border-radius:5px;background:#0a0c10}
+.cal-item-t{font-weight:600;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cal-item-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;color:var(--dim)}
+.sched-box{background:var(--frame);border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -992,7 +1033,10 @@ const I = {
  "signout": "<path d=\"M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z\"/>",
  "shield": "<path d=\"M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z\"/>",
  "users": "<path d=\"M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z\"/>",
- "lock": "<path d=\"M128,112a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm80-72H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z\"/>"
+ "lock": "<path d=\"M128,112a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm80-72H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z\"/>",
+ "calendar": "<path d=\"M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z\"/>",
+ "palette": "<path d=\"M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17A32,32,0,0,0,136,192a16,16,0,0,1,16-16h46.21a31.81,31.81,0,0,0,31.2-24.88,104.43,104.43,0,0,0,2.59-24A103.28,103.28,0,0,0,200.77,53.89Zm13,93.71A15.89,15.89,0,0,1,198.21,160H152a32,32,0,0,0-32,32,16,16,0,0,1-21.31,15.07C62.49,194.3,40,164,40,128a88,88,0,0,1,87.09-88h.9a88.35,88.35,0,0,1,88,87.25A88.86,88.86,0,0,1,213.81,147.6ZM140,76a12,12,0,1,1-12-12A12,12,0,0,1,140,76ZM96,100A12,12,0,1,1,84,88,12,12,0,0,1,96,100Zm0,56a12,12,0,1,1-12-12A12,12,0,0,1,96,156Zm88-56a12,12,0,1,1-12-12A12,12,0,0,1,184,100Z\"/>",
+ "tag": "<path d=\"M243.31,136,144.09,36.69A15.86,15.86,0,0,0,132.78,32H40a8,8,0,0,0-8,8v92.78a15.86,15.86,0,0,0,4.69,11.31L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63ZM147.31,232,48,132.78V48h84.78L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z\"/>"
 };
 const ic = n => `<svg viewBox="0 0 256 256" aria-hidden="true">${I[n]}</svg>`;
 const navIc = (n, v) => ic(S.view === v && I[n + "_f"] ? n + "_f" : n);
@@ -1147,8 +1191,10 @@ function startTour() {
 }
 
 /* ============================================================ state */
-const S = {status:{styles:{}, layouts:{}}, jobs:[], creators:[], accounts:[], overview:null, settings:null,
-           view:"overview", ctab:"clips"};
+const S = {status:{styles:{}, layouts:{}, languages:{auto:"Auto (as spoken)"}}, jobs:[], creators:[], accounts:[],
+           styles:[], stylePresets:[], campaigns:[], postsList:[], overview:null, settings:null,
+           view:"overview", ctab:"clips", styleDraft:null, campDraft:null,
+           schedMode:"cal", schedWeek:0, schedAcc:"", schedCamp:"", newCampId:""};
 const D = {jid:null, cid:null, sig:""};
 const creatorId = () => S.view.startsWith("c:") ? S.view.slice(2) : null;
 const creator = () => S.creators.find(c => c.id === creatorId());
@@ -1355,8 +1401,10 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
         : liveOn(c).length ? `<span class="sb-tag" title="Live on ${esc(liveOn(c).map(([k]) => PLAT[k].name).join(" and "))}"><i></i>Live</span>` : "")).join("") +
     `<button class="nav-item" data-act="newcreator" title="New creator">${ic("plusc")}<span class="label">New creator</span></button>` +
     `<h4><span>Studio</span></h4>` +
+    nav("styles", navIc("palette", "styles"), "Styles") +
+    nav("campaigns", navIc("tag", "campaigns"), "Campaigns") +
     nav("live", navIc("radio", "live"), "Live", liveCount ? `<span class="sb-tag rec"><i></i>${liveCount}</span>` : "") +
-    nav("posting", navIc("send", "posting"), "Posting") +
+    nav("posting", navIc("calendar", "posting"), "Schedule") +
     navSoon(ic("folder"), "Library") +
     navSoon(ic("sliders"), "Editor") +
     nav("settings", navIc("cog", "settings"), "Settings") +
@@ -1370,13 +1418,15 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
       <button class="icon-btn bell" data-act="bell" title="Notifications" aria-label="Notifications${S.status.unread ? `, ${S.status.unread} new` : ""}" aria-haspopup="dialog">${ic("bell")}${S.status.unread ? `<span class="dotn">${S.status.unread > 9 ? "9+" : S.status.unread}</span>` : ""}</button></div>` : ""));
   const c = creator();
   const recording = S.creators.filter(x => x.live_job).length;
-  let title = {overview:"Home", library:"All videos", clips:"Clips", live:"Live", posting:"Posting", settings:"Settings", usage:"AI usage"}[S.view] || "", sub = "", act = "";
+  let title = {overview:"Home", library:"All videos", clips:"Clips", styles:"Styles", campaigns:"Campaigns", live:"Live", posting:"Schedule & Posting", settings:"Settings", usage:"AI usage"}[S.view] || "", sub = "", act = "";
   if (S.view === "usage") sub = "What the AI has been used for.";
   if (S.view === "overview") sub = `${greeting()}. ${S.creators.length} creator${S.creators.length === 1 ? "" : "s"}${recording ? `, ${recording} recording now` : ""}.`;
   if (S.view === "library") sub = "Every video and recording, across all creators.";
   if (S.view === "clips") sub = "All rendered and queued vertical clips across your studio.";
+  if (S.view === "styles") sub = "Design custom clip styles, headings, captions, and streamer facecam templates.";
+  if (S.view === "campaigns") sub = "Configure sponsor & brand campaigns with logos, small text, hashtags, and autoposting.";
   if (S.view === "live") sub = "Monitor and record live streams as they happen.";
-  if (S.view === "posting") sub = "Scheduled and published posts across connected accounts.";
+  if (S.view === "posting") sub = "Weekly calendar and posting queue across connected accounts.";
   if (S.view === "settings") sub = (S.status.accounts === false ? "Your AI key and connected apps." : "Your profile, security and connected apps.");
   if (S.view.startsWith("v:")) {
     const vj = jobOf(S.view.slice(2));
@@ -1417,7 +1467,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
   put($("#title"), `<span>${esc(title)}</span>`); put($("#subtitle"), subHtml ?? esc(sub)); put($("#actions"), act);
 }
 
-const ROUTES = {overview: "", library: "videos", clips: "clips", live: "live", posting: "posting", settings: "settings", usage: "usage"};
+const ROUTES = {overview: "", library: "videos", clips: "clips", styles: "styles", campaigns: "campaigns", live: "live", posting: "posting", settings: "settings", usage: "usage"};
 function pathFor(v, tab) {
   if (v.startsWith("c:")) return `/app/creators/${encodeURIComponent(v.slice(2))}${tab && tab !== "clips" ? "/" + tab : ""}`;
   if (v.startsWith("v:")) return `/app/videos/${encodeURIComponent(v.slice(2))}`;
@@ -1453,6 +1503,8 @@ function go(v, tab, fromHistory) {
   if (v === "overview") view.innerHTML = `<div id="ov"></div>`;
   else if (v === "library") view.innerHTML = `<div id="add"></div><div id="jobs"></div>`;
   else if (v === "clips") view.innerHTML = `<div id="clipsView"></div>`;
+  else if (v === "styles") view.innerHTML = `<div id="stylesView"></div>`;
+  else if (v === "campaigns") view.innerHTML = `<div id="campaignsView"></div>`;
   else if (v === "live") {
     const liveC = S.creators.find(x => x.live_job || liveOn(x).length);
     if (liveC) { S.view = "c:" + liveC.id; S.ctab = "clips"; remember(S.view, S.ctab); setTab("clips"); return; }
@@ -1466,9 +1518,12 @@ function go(v, tab, fromHistory) {
   if ($("#add")) drawAdd(v === "overview" ? "hero" : "compact");
   if (v === "overview" && window.GradientASCII) { try { window._gaStop = GradientASCII($("#appAscii"), {colors: ["#F59E0B", "#D97706", "#FDE68A", "#78350F", "#13151D"], shape: "horizon", lightMode: false, cellSize: 16, density: 0.8, glyphOpacity: 0.26, gradientOpacity: 0.32, glow: 0.06, grain: 0.06, mouseInteraction: false, clickEffect: "none"}); } catch {} }
   if (v === "settings") drawSettings();
+  if (v === "styles") loadStyles();
+  if (v === "campaigns") loadCampaigns();
   if (v.startsWith("c:")) setTab(S.ctab);
   $("#main").scrollTo(0, 0); render();
-  if (v === "overview" || v === "posting") loadOverview();
+  if (v === "overview") loadOverview();
+  if (v === "posting") { loadOverview(); loadSchedule(); }
 }
 function setTab(t) {
   S.ctab = t;
@@ -1482,8 +1537,23 @@ function setTab(t) {
 }
 
 /* ============================================================ add bar */
+function styleSelectOpts(val) {
+  const saved = S.styles.length ? S.styles : (S.status.custom_styles || []);
+  const presets = S.stylePresets.length ? S.stylePresets : (S.status.style_presets || []);
+  return `<option value="">Default (below)</option>`
+    + (saved.length ? `<optgroup label="My styles">${saved.map(s => `<option value="${esc(s.id)}"${String(s.id) === String(val) ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</optgroup>` : "")
+    + (presets.length ? `<optgroup label="Templates">${presets.map(s => `<option value="${esc(s.id)}"${String(s.id) === String(val) ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</optgroup>` : "");
+}
+function campaignSelectOpts(val) {
+  const list = S.campaigns.length ? S.campaigns : (S.status.campaigns || []);
+  return `<option value="">No campaign</option>` + list.map(c => `<option value="${esc(c.id)}"${String(c.id) === String(val) ? " selected" : ""}>${esc(c.name)}${c.brand ? " (" + esc(c.brand) + ")" : ""}</option>`).join("");
+}
 function drawAdd(variant) {
   const c = creator();
+  const langs = S.status.languages || {auto:"Auto (as spoken)", en:"English", ur:"Urdu (Roman)", hi:"Hindi (Roman)", es:"Spanish", ar:"Arabic"};
+  const defCamp = S.newCampId || c?.campaign_id || "";
+  const defLang = c?.language || "auto";
+  const defSid = c?.style_id || "";
   $("#add").innerHTML = `<form class="composer ${variant === "hero" ? "big" : "compact"}" id="addform">
     <div class="composer-input">${ic("link")}<input id="url" placeholder="Paste a YouTube, Twitch or Kick video link" autocomplete="off" aria-label="Video link"></div>
     <div class="att" id="att"><div><div class="att-in" id="attIn"></div></div></div>
@@ -1500,6 +1570,9 @@ function drawAdd(variant) {
         ${stepper("o_min", "Shortest", c?.min_len ?? 15, 5, 120, 5, "s")}
         ${stepper("o_maxlen", "Longest", c?.max_len ?? 35, 10, 180, 5, "s")}
       </div></div>
+      <div class="ob"><div class="ot">Saved style template</div><label class="f"><select id="o_style_id">${styleSelectOpts(defSid)}</select></label></div>
+      <div class="ob"><div class="ot">Captions language</div><label class="f"><select id="o_language">${opts(langs, defLang)}</select></label></div>
+      <div class="ob"><div class="ot">Campaign (optional)</div><label class="f"><select id="o_campaign_id">${campaignSelectOpts(defCamp)}</select></label></div>
       <div class="ob"><div class="ot">Caption style</div>${choice("o_style", Object.entries(S.status.styles).map(([k, v]) => ({v:k, label:v, prev:capPrev(k)})), c?.style ?? "bounce")}</div>
       <div class="ob"><div class="ot">Layout</div>${choice("o_layout", Object.entries(S.status.layouts).map(([k, v]) => ({v:k, label:LAYOUT_SHORT[k] || v, title:v, prev:`<span class="lay-prev ${esc(k)}"><span class="ph"><i></i></span></span>`})), c?.layout ?? "blur")}</div>
       <div class="ob"><div class="ot">Video quality</div><input type="hidden" id="o_quality" value="720"><div class="seg" role="group" aria-label="Video quality">
@@ -1566,7 +1639,13 @@ document.addEventListener("keydown", e => {
 const targetCreator = () => creatorId() || $("#o_creator")?.value || "";
 function jobOptions() {
   const n = id => { const v = $(id).value; return v === "" ? null : Number(v); };
-  const o = {max_clips:n("#o_max"), min_len:n("#o_min"), max_len:n("#o_maxlen"), style:$("#o_style").value, layout:$("#o_layout").value, quality:n("#o_quality")};
+  const o = {
+    max_clips:n("#o_max"), min_len:n("#o_min"), max_len:n("#o_maxlen"),
+    style:$("#o_style").value, layout:$("#o_layout").value, quality:n("#o_quality"),
+    style_id:$("#o_style_id")?.value || "",
+    language:$("#o_language")?.value || "auto",
+    campaign_id:$("#o_campaign_id")?.value || "",
+  };
   if (n("#o_from") !== null) o.range_start = n("#o_from") * 60;
   if (n("#o_to") !== null) o.range_end = n("#o_to") * 60;
   return o;
@@ -1784,6 +1863,7 @@ async function makeClips() {
   A.files = A.files.filter(f => { if (f.state === "done") { URL.revokeObjectURL(f.src); return false; } return true; });
   A.busy = false; drawAtt();
   if (started) {
+    S.newCampId = "";
     toast(`${started === 1 ? "Your video is" : started + " videos are"} being clipped now.`, "ok");
     if (!failed && S.view === "overview") go(who ? "c:" + who : "library"); else tick();
   } else if (failed) toast("Nothing was started. The reason is shown on the video.", "bad");
@@ -2010,7 +2090,10 @@ function drawCreatorForm() {
         <label class="f span">Always clip the last 30 seconds when someone says<input data-k="trigger_words" value="${esc(c.trigger_words)}" placeholder="clip that, clip it"><small class="sub" style="font-weight:400">Separate phrases with commas. Matched on the transcript, so it needs no AI call.</small></label>
       </div></div>
     <div class="card"><h2>Clips</h2><p class="help">How this creator's clips look.</p>
-      <div class="fields"><label class="f">Caption style<select data-k="style">${opts(S.status.styles, c.style)}</select></label>
+      <div class="fields"><label class="f">Saved style template<select data-k="style_id">${styleSelectOpts(c.style_id || "")}</select></label>
+        <label class="f">Captions language<select data-k="language">${opts(S.status.languages || {auto:"Auto (as spoken)"}, c.language || "auto")}</select></label>
+        <label class="f">Default campaign<select data-k="campaign_id">${campaignSelectOpts(c.campaign_id || "")}</select></label>
+        <label class="f">Caption style<select data-k="style">${opts(S.status.styles, c.style)}</select></label>
         <label class="f">Layout<select data-k="layout">${opts(S.status.layouts, c.layout)}</select></label>
         <label class="f">Shortest clip (seconds)<input data-k="min_len" type="number" value="${c.min_len}"></label>
         <label class="f">Longest clip (seconds)<input data-k="max_len" type="number" value="${c.max_len}"></label>
@@ -2314,6 +2397,8 @@ function drawClipDlg(full) {
           ${c.shots.map(s => `<span class="badge" style="padding:2px 6px;text-transform:uppercase;font-size:10px">${esc(s.type)} ${(s.end - s.start).toFixed(1)}s</span>`).join("")}
         </div>` : ""}
         <label class="f">Big text<input data-f="hook" value="${esc(c.hook)}"></label>
+        <div class="two"><label class="f">Saved style<select data-f="style_id">${styleSelectOpts(c.style_id || "")}</select></label>
+          <label class="f">Captions language<select data-f="language">${opts(S.status.languages || {auto:"Auto (as spoken)"}, c.language || "auto")}</select></label></div>
         <div class="two"><label class="f">Caption style<select data-f="style">${opts(S.status.styles, c.style)}</select></label>
           <label class="f">Layout<select data-f="layout">${opts(S.status.layouts, c.layout)}</select></label></div>
         <div class="two"><label class="f">Start (seconds)<input data-f="start" type="number" step="0.5" value="${c.start}"></label>
@@ -2324,8 +2409,27 @@ function drawClipDlg(full) {
         <button class="btn" data-act="remake">${ic("scissors")}Save and re-make clip</button>
         <h3>Post it</h3>
         <div id="dposts" class="row" style="gap:4px"></div>
-        ${S.accounts.length ? `<div class="row">${S.accounts.map(a => `<label class="ck"><input type="checkbox" data-pacc value="${esc(a.id)}">${esc(a.label)} · ${esc(a.name)}</label>`).join("")}</div>
-          <div class="row"><button class="btn primary" data-act="postnow">${ic("send")}Post now</button><button class="btn" data-act="postqueue">Add to queue</button></div>`
+        ${S.accounts.length ? (() => {
+          const defD = new Date(Date.now() + 3600000);
+          const pad2 = n => String(n).padStart(2, "0");
+          const dStr = `${defD.getFullYear()}-${pad2(defD.getMonth()+1)}-${pad2(defD.getDate())}`;
+          const tStr = `${pad2(defD.getHours())}:00`;
+          return `<div class="row">${S.accounts.map(a => `<label class="ck"><input type="checkbox" data-pacc value="${esc(a.id)}">${esc(a.label)} · ${esc(a.name)}</label>`).join("")}</div>
+          <div class="row"><button class="btn primary" data-act="postnow">${ic("send")}Post now</button>
+            <button class="btn" data-act="togglelater">${ic("clock")}Post later</button>
+            <button class="btn ghost" data-act="postqueue">Add to queue</button></div>
+          <div class="sched-box" id="laterBox" hidden>
+            <div class="two"><label class="f">Date<input type="date" id="laterDate" value="${dStr}"></label>
+              <label class="f">Time<input type="time" id="laterTime" value="${tStr}"></label></div>
+            <div class="row">
+              <button type="button" class="btn sm ghost" data-act="laterpreset" data-h="09:00">Morning 09:00</button>
+              <button type="button" class="btn sm ghost" data-act="laterpreset" data-h="14:00">Afternoon 14:00</button>
+              <button type="button" class="btn sm ghost" data-act="laterpreset" data-h="20:00">Night 20:00</button>
+              <span class="grow"></span>
+              <button class="btn sm primary" data-act="postlater">${ic("calendar")}Schedule post</button>
+            </div>
+          </div>`;
+        })()
           : `<p class="help">No accounts connected yet. Connect one in Settings.</p>`}
         <div class="row" style="margin-top:auto;padding-top:8px;border-top:1px solid var(--line)">
           ${c.status === "done" ? `<a class="btn" href="${m}${esc(c.file)}?download=1">${ic("down")}Download</a>` : ""}
@@ -2339,6 +2443,235 @@ $("#clipdlg").addEventListener("close", () => { $("#clipdlg").innerHTML = ""; D.
 $("#clipdlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
 /* ============================================================ render + polling */
+async function loadStyles() {
+  try {
+    const r = await api("/api/styles");
+    S.styles = r.styles || [];
+    S.stylePresets = r.presets || [];
+    if (!S.styleDraft) {
+      const first = S.styles[0] || S.stylePresets[0];
+      if (first) S.styleDraft = {...first, _isPreset: !S.styles.some(x => x.id === first.id)};
+    }
+  } catch {}
+  drawStylesView();
+}
+function stylePreviewHtml(st) {
+  const lay = st.layout || "blur";
+  const cm = st.cam_mode || "off";
+  const cls = [`lay-${lay}`, cm !== "off" ? `cam-${cm}` : ""].filter(Boolean).join(" ");
+  const hy = st.hook_y > 0 ? (st.hook_y / 1920 * 100) : (cm === "top" ? 38 : lay === "crop" ? 16 : 22);
+  const cy = st.cap_y > 0 ? (st.cap_y / 1920 * 100) : (cm === "top" ? 74 : lay === "crop" ? 72 : 76);
+  const pw = Math.round(270 * (Number(st.cam_size) || 0.28));
+  const ph = st.cam_shape === "circle" ? pw : Math.round(pw * 0.85);
+  const cPos = {tr:`top:24px;right:10px`, tl:`top:24px;left:10px`, br:`bottom:58px;right:10px`, bl:`bottom:58px;left:10px`}[st.cam_corner || "tr"] || "top:24px;right:10px";
+  const cFont = esc(st.font || "Poppins ExtraBold");
+  const cSize = Math.max(12, Math.min(34, Math.round((Number(st.size) || 132) / 5.2)));
+  const hSize = Math.max(11, Math.min(24, Math.round((Number(st.hook_size) || 96) / 6.2)));
+  const txt = st.upper ? ["HE ACTUALLY", "DID IT"] : ["He actually", "did it"];
+  return `<div class="p916 ${cls}">
+    <div class="p916-bg"></div>
+    <div class="p916-gp">Gameplay 9:16</div>
+    ${cm === "top" || cm === "bottom" ? `<div class="p916-cam-half">Streamer Cam</div>` : ""}
+    ${cm === "corner" ? `<div class="p916-pip ${esc(st.cam_shape || "circle")}" style="width:${pw}px;height:${ph}px;${cPos};border-color:${esc(st.cam_border_color || "#F59E0B")}">CAM</div>` : ""}
+    ${st.show_hook !== false ? `<div class="p916-hook" style="top:${hy.toFixed(1)}%;background:${esc(st.hook_box || "#FFFFFF")};color:${esc(st.hook_ink || "#14100E")};font-size:${hSize}px">NO WAY BRO</div>` : ""}
+    ${st.show_captions !== false ? `<div class="p916-cap ${esc(st.animation || "bounce")}" style="top:${cy.toFixed(1)}%;font-family:'${cFont}',sans-serif;font-size:${cSize}px;color:${esc(st.base || "#FFFFFF")}">${txt[0]} <span style="color:${esc(st.active || "#00F0FF")}">${txt[1]}</span></div>` : ""}
+  </div>`;
+}
+function updateStylePreview() {
+  const box = $("#stylePreview"); if (!box || !S.styleDraft) return;
+  box.innerHTML = stylePreviewHtml(S.styleDraft);
+  const gr = $("#camGuideRect");
+  if (gr && S.styleDraft.cam_box) {
+    const [bx, by, bw, bh] = S.styleDraft.cam_box;
+    gr.style.display = ""; gr.style.left = (bx*100)+"%"; gr.style.top = (by*100)+"%";
+    gr.style.width = (bw*100)+"%"; gr.style.height = (bh*100)+"%";
+  } else if (gr) gr.style.display = "none";
+}
+function drawStylesView() {
+  const box = $("#stylesView"); if (!box) return;
+  const saved = S.styles || [], presets = S.stylePresets || (S.status.style_presets || []);
+  const st = S.styleDraft || presets[0] || {name:"Custom Style", layout:"blur", show_hook:true, hook_y:0, hook_size:96, hook_box:"#FFFFFF", hook_ink:"#14100E", show_captions:true, cap_y:0, font:"Poppins ExtraBold", size:132, animation:"bounce", base:"#FFFFFF", active:"#00F0FF", strong:"#FFFFFF", outline:7, upper:true, per:3, cam_mode:"off", cam_corner:"tr", cam_shape:"circle", cam_border_color:"#F59E0B", cam_size:0.28, cam_source:"auto", cam_box:null};
+  S.styleDraft = st;
+  const cb = st.cam_box || [0.0, 0.0, 0.28, 0.32];
+  box.innerHTML = `
+    <div class="card" style="margin-bottom:16px"><div class="card-head"><div><h2>My Styles &amp; Presets</h2><p class="sub">Pick a saved style or template to customize every detail, then reuse it across creators and campaigns.</p></div>
+      <div class="row"><button class="btn primary" data-act="newstyle">${ic("plus")}New style</button></div></div>
+      <div class="style-list">
+        ${saved.map(x => `<div class="style-card ${st.id === x.id ? "on" : ""}" data-act="selstyle" data-id="${esc(x.id)}">
+          <div class="row" style="justify-content:space-between"><b>${esc(x.name)}</b><span class="pill ok">Saved</span></div>
+          <small class="sub">${esc(x.layout)} · cam: ${esc(x.cam_mode)} · ${esc(x.font)}</small>
+        </div>`).join("")}
+        ${presets.map(x => `<div class="style-card ${st.id === x.id ? "on" : ""}" data-act="selpreset" data-id="${esc(x.id)}">
+          <div class="row" style="justify-content:space-between"><b>${esc(x.name)}</b><span class="pill">Template</span></div>
+          <small class="sub">${esc(x.layout)} · cam: ${esc(x.cam_mode)} · ${esc(x.font)}</small>
+        </div>`).join("")}
+      </div>
+    </div>
+    <div class="studio-split">
+      <div class="p916-wrap card" style="padding:16px">
+        <b style="font-size:13px;color:var(--dim)">Live 9:16 Preview</b>
+        <div id="stylePreview">${stylePreviewHtml(st)}</div>
+        <small class="sub" style="text-align:center">Preview updates as you adjust settings.</small>
+      </div>
+      <div class="card" id="styleForm">
+        <div class="card-head"><div><h2>${st._isPreset ? "Customize Template" : (st.id ? "Edit Style" : "New Style")}</h2></div>
+          <div class="row">
+            ${(!st._isPreset && st.id) ? `<button class="btn danger sm" data-act="delstyle" data-id="${esc(st.id)}">${ic("trash")}Delete</button>` : ""}
+            <button class="btn primary" data-act="savestyle">${ic("check")}${(!st._isPreset && st.id) ? "Save changes" : "Save as my style"}</button>
+          </div></div>
+        <div class="fields">
+          <label class="f">Style name<input data-st="name" value="${esc(st.name)}"></label>
+          <label class="f">Video layout<select data-st="layout">${opts({blur:"Full + blur", zoom:"Zoomed in", crop:"Fill the screen", facecam:"Streamer cam", multishot:"Multishot"}, st.layout)}</select></label>
+        </div>
+        <h3 style="margin:18px 0 8px">Streamer Cam</h3>
+        <div class="fields">
+          <label class="f">Cam placement<select data-st="cam_mode">${opts({off:"Off", top:"Top half", bottom:"Bottom half", corner:"Corner floating PiP"}, st.cam_mode || "off")}</select></label>
+          <label class="f">Cam detection<select data-st="cam_source">${opts({auto:"AI picks it automatically", manual:"Manual box region"}, st.cam_source || "auto")}</select></label>
+          ${st.cam_mode === "corner" ? `
+            <label class="f">Corner<select data-st="cam_corner">${opts({tr:"Top-Right", tl:"Top-Left", br:"Bottom-Right", bl:"Bottom-Left"}, st.cam_corner || "tr")}</select></label>
+            <label class="f">Shape<select data-st="cam_shape">${opts({circle:"Circle", rounded:"Rounded", rect:"Square"}, st.cam_shape || "circle")}</select></label>
+            <label class="f">Border color<input type="color" data-st="cam_border_color" value="${esc(st.cam_border_color || "#F59E0B")}"></label>
+            <label class="f">Corner cam size<input type="range" min="0.18" max="0.42" step="0.02" data-st="cam_size" value="${st.cam_size || 0.28}"></label>
+          ` : ""}
+          ${st.cam_source === "manual" ? `<div class="span"><small class="sub">16:9 Source Cam Box (click top-left then drag or adjust sliders)</small>
+            <div class="two" style="margin-top:6px">
+              <label class="f">X %<input type="number" step="0.02" min="0" max="0.9" data-st-box="0" value="${cb[0]}"></label>
+              <label class="f">Y %<input type="number" step="0.02" min="0" max="0.9" data-st-box="1" value="${cb[1]}"></label>
+              <label class="f">Width %<input type="number" step="0.02" min="0.08" max="0.8" data-st-box="2" value="${cb[2]}"></label>
+              <label class="f">Height %<input type="number" step="0.02" min="0.08" max="0.8" data-st-box="3" value="${cb[3]}"></label>
+            </div>
+            <div class="box-guide" id="camGuide"><div class="box-guide-rect" id="camGuideRect" style="left:${cb[0]*100}%;top:${cb[1]*100}%;width:${cb[2]*100}%;height:${cb[3]*100}%">CAM</div></div>
+          </div>` : ""}
+        </div>
+        <h3 style="margin:18px 0 8px">Heading</h3>
+        <div class="fields">
+          <label class="sw span"><input type="checkbox" data-st="show_hook" ${st.show_hook !== false ? "checked" : ""}><span>Show heading pill on video</span></label>
+          <label class="f">Heading size<input type="range" min="48" max="140" step="2" data-st="hook_size" value="${st.hook_size || 96}"></label>
+          <label class="f">Heading vertical pos (0=auto)<input type="range" min="0" max="1500" step="20" data-st="hook_y" value="${st.hook_y || 0}"></label>
+          <label class="f">Pill background<input type="color" data-st="hook_box" value="${esc(st.hook_box || "#FFFFFF")}"></label>
+          <label class="f">Heading text color<input type="color" data-st="hook_ink" value="${esc(st.hook_ink || "#14100E")}"></label>
+        </div>
+        <h3 style="margin:18px 0 8px">Captions</h3>
+        <div class="fields">
+          <label class="sw span"><input type="checkbox" data-st="show_captions" ${st.show_captions !== false ? "checked" : ""}><span>Show burned captions</span></label>
+          <label class="f">Font<select data-st="font">${opts({"Poppins ExtraBold":"Poppins ExtraBold", "Anton":"Anton", "Archivo Black":"Archivo Black"}, st.font)}</select></label>
+          <label class="f">Animation<select data-st="animation">${opts({bounce:"Bounce pop", clean:"Clean smooth", box:"Dark box", pill:"Rounded pill", comic:"Comic bold", plain:"Plain color"}, st.animation)}</select></label>
+          <label class="f">Caption size<input type="range" min="60" max="190" step="2" data-st="size" value="${st.size || 132}"></label>
+          <label class="f">Caption vertical pos (0=auto)<input type="range" min="0" max="1720" step="20" data-st="cap_y" value="${st.cap_y || 0}"></label>
+          <label class="f">Base text color<input type="color" data-st="base" value="${esc(st.base || "#FFFFFF")}"></label>
+          <label class="f">Active word color<input type="color" data-st="active" value="${esc(st.active || "#00F0FF")}"></label>
+          <label class="f">Words per line<input type="number" min="1" max="5" data-st="per" value="${st.per || 3}"></label>
+          <label class="f">Outline thickness<input type="number" min="0" max="14" data-st="outline" value="${st.outline ?? 7}"></label>
+          <label class="sw span"><input type="checkbox" data-st="upper" ${st.upper !== false ? "checked" : ""}><span>ALL CAPS captions</span></label>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function loadCampaigns() {
+  try {
+    const r = await api("/api/campaigns");
+    S.campaigns = r.campaigns || [];
+    if (!S.campDraft && S.campaigns.length) S.campDraft = {...S.campaigns[0]};
+  } catch {}
+  drawCampaignsView();
+}
+function campPreviewHtml(c) {
+  const lp = c.logo_file && c.id ? `/api/campaigns/${encodeURIComponent(c.id)}/logo?t=${Math.round(c.updated || 1)}` : "";
+  const posMap = {"bottom-right":"bottom:42px;right:12px", "bottom-left":"bottom:42px;left:12px", "top-right":"top:20px;right:12px", "top-left":"top:20px;left:12px", "bottom-center":"bottom:42px;left:50%;transform:translateX(-50%)", "top-center":"top:20px;left:50%;transform:translateX(-50%)"};
+  const lw = Math.round(270 * (Number(c.logo_scale) || 0.18));
+  return `<div class="p916 lay-crop">
+    <div class="p916-gp">Campaign Clip</div>
+    <div class="p916-hook" style="top:20%;background:#fff;color:#14100E;font-size:14px">WAIT FOR IT</div>
+    <div class="p916-cap" style="top:74%;font-size:20px;color:#fff">CLIP THIS <span style="color:#F59E0B">NOW</span></div>
+    ${lp ? `<img class="p916-logo" src="${lp}" alt="" style="${posMap[c.logo_pos || "bottom-right"]};width:${lw}px;opacity:${c.logo_opacity ?? 0.92}">` : ""}
+    ${c.small_text ? `<div class="p916-small" style="${c.small_text_pos === "top" ? "top:12px" : "bottom:12px"};opacity:${c.small_text_opacity ?? 0.9}">${esc(c.small_text)}</div>` : ""}
+  </div>`;
+}
+function drawCampaignsView() {
+  const box = $("#campaignsView"); if (!box) return;
+  const list = S.campaigns || [];
+  const c = S.campDraft;
+  const langs = S.status.languages || {auto:"Auto (as spoken)", en:"English"};
+  const A = S.accounts || [];
+  box.innerHTML = `
+    <div class="card" style="margin-bottom:16px"><div class="card-head"><div><h2>Brand &amp; Sponsor Campaigns</h2><p class="sub">Add sponsor logos, required small text, hashtags, and automatic posting rules per campaign.</p></div>
+      <div class="row"><button class="btn primary" data-act="newcamp">${ic("plus")}New campaign</button></div></div>
+      ${list.length ? `<div class="camp-grid">${list.map(x => `<div class="camp-card ${c?.id === x.id ? "on" : ""}" data-act="selcamp" data-id="${esc(x.id)}">
+        <div class="row" style="justify-content:space-between"><b>${esc(x.name)}</b><span class="pill ${x.active ? "ok" : ""}">${x.active ? "Active" : "Paused"}</span></div>
+        <small class="sub">${esc([x.brand || "Sponsor", x.payout_info].filter(Boolean).join(" · ") || "No payout note")}</small>
+        <small class="sub">${x.hashtags?.length ? x.hashtags.slice(0, 4).map(h => "#" + esc(h)).join(" ") : "No hashtags"} · ${x.autopost ? "Auto-post ON" : "Manual post"}</small>
+      </div>`).join("")}</div>`
+      : `<div class="empty"><img src="/brand/favicon.svg" alt=""><b>No campaigns yet</b>Create your first brand/clipper campaign to stamp logos, hashtags, and schedule posts automatically.</div>`}
+    </div>
+    ${c ? `<div class="studio-split">
+      <div class="p916-wrap card" style="padding:16px">
+        <b style="font-size:13px;color:var(--dim)">Overlay Preview</b>
+        <div id="campPreview">${campPreviewHtml(c)}</div>
+        ${c.id ? `<button class="btn primary" style="width:100%" data-act="campclip" data-id="${esc(c.id)}">${ic("scissors")}Clip a video for this campaign</button>` : ""}
+      </div>
+      <div class="card" id="campForm">
+        <div class="card-head"><div><h2>${c.id ? esc(c.name) : "New Campaign"}</h2></div>
+          <div class="row">
+            ${c.id ? `<button class="btn danger sm" data-act="delcamp" data-id="${esc(c.id)}">${ic("trash")}Delete</button>` : ""}
+            <button class="btn primary" data-act="savecamp">${ic("check")}Save campaign</button>
+          </div></div>
+        <div class="fields">
+          <label class="f">Campaign name<input data-cp="name" value="${esc(c.name)}"></label>
+          <label class="f">Brand / Sponsor<input data-cp="brand" value="${esc(c.brand)}" placeholder="e.g. Sponsor brand"></label>
+          <label class="f">Payout rate / note<input data-cp="payout_info" value="${esc(c.payout_info)}" placeholder="e.g. $1.50 per 1K views"></label>
+          <label class="f">Daily post hour (0-23, -1=next slot)<input type="number" min="-1" max="23" data-cp="schedule_hour" value="${c.schedule_hour ?? -1}"></label>
+          <label class="f span">What the brand wants<textarea rows="2" data-cp="brief" placeholder="Rules, call-to-action, required mentions...">${esc(c.brief)}</textarea></label>
+          <label class="f span">Hashtags (auto-added to clips)<input data-cp="hashtags" value="${esc((c.hashtags || []).map(h => "#" + h).join(" "))}" placeholder="#gaming #gta6 #sponsor"></label>
+          <label class="f">Small text on clip<input data-cp="small_text" value="${esc(c.small_text)}" placeholder="e.g. Use code GURU in bio"></label>
+          <label class="f">Small text placement<select data-cp="small_text_pos">${opts({bottom:"Bottom safe zone", top:"Top safe zone"}, c.small_text_pos || "bottom")}</select></label>
+          <label class="f">Clip Style<select data-cp="style_id">${styleSelectOpts(c.style_id || "")}</select></label>
+          <label class="f">Captions language<select data-cp="language">${opts(langs, c.language || "auto")}</select></label>
+        </div>
+        ${c.id ? `<h3 style="margin:18px 0 8px">Brand Logo Watermark</h3>
+        <div class="fields">
+          <div class="span row">
+            <input type="file" id="campLogoFile" accept="image/png,image/jpeg,image/webp" hidden data-cid="${esc(c.id)}">
+            <button type="button" class="btn sm" data-act="pickcamplogo">${ic("up")}${c.logo_file ? "Replace logo" : "Upload PNG / JPG / WebP logo"}</button>
+            ${c.logo_file ? `<button type="button" class="btn sm danger" data-act="delcamplogo" data-id="${esc(c.id)}">Remove logo</button>` : ""}
+          </div>
+          <label class="f">Logo position<select data-cp="logo_pos">${opts({"bottom-right":"Bottom Right", "bottom-left":"Bottom Left", "top-right":"Top Right", "top-left":"Top Left", "bottom-center":"Bottom Center", "top-center":"Top Center"}, c.logo_pos || "bottom-right")}</select></label>
+          <label class="f">Logo width<input type="range" min="0.06" max="0.45" step="0.02" data-cp="logo_scale" value="${c.logo_scale || 0.18}"></label>
+          <label class="f">Logo opacity<input type="range" min="0.15" max="1" step="0.05" data-cp="logo_opacity" value="${c.logo_opacity ?? 0.92}"></label>
+        </div>` : `<p class="help" style="margin-top:12px">Save the campaign first, then upload your logo image.</p>`}
+        <h3 style="margin:18px 0 8px">Auto-post &amp; Score</h3>
+        <div class="fields">
+          <label class="sw span"><input type="checkbox" data-cp="active" ${c.active !== false ? "checked" : ""}><span>Campaign active</span></label>
+          <label class="sw span"><input type="checkbox" data-cp="autopost" ${c.autopost ? "checked" : ""}><span>Auto-post passing campaign clips to selected accounts</span></label>
+          <label class="f">Minimum score to auto-post<input type="number" min="0" max="100" data-cp="min_score" value="${c.min_score ?? 75}"></label>
+        </div>
+        ${A.length ? `<div class="row" style="margin-top:10px">${A.map(a => `<label class="ck"><input type="checkbox" data-cpacc value="${esc(a.id)}" ${(c.accounts || []).includes(a.id) ? "checked" : ""}>${esc(a.label)} · ${esc(a.name)}</label>`).join("")}</div>` : `<p class="help" style="margin-top:8px">Connect social accounts in Settings to enable auto-posting.</p>`}
+      </div>
+    </div>` : ""}`;
+}
+
+async function loadSchedule() {
+  try {
+    const q = new URLSearchParams();
+    if (S.schedAcc) q.set("account", S.schedAcc);
+    if (S.schedCamp) q.set("campaign", S.schedCamp);
+    const r = await api("/api/posts" + (q.toString() ? "?" + q.toString() : ""));
+    S.postsList = r.posts || [];
+  } catch {}
+  drawPostingView();
+}
+function weekDays(offset) {
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const day = d.getDay();
+  const diff = (day === 0 ? -6 : 1 - day) + offset * 7;
+  d.setDate(d.getDate() + diff);
+  return Array.from({length: 7}, (_, i) => {
+    const x = new Date(d); x.setDate(d.getDate() + i);
+    const key = `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+    return {date: x, key, label: x.toLocaleDateString([], {weekday:"short"}), dayNum: x.toLocaleDateString([], {month:"short", day:"numeric"})};
+  });
+}
 function drawClipsView() {
   const box = $("#clipsView"); if (!box) return;
   const pairs = [];
@@ -2352,15 +2685,53 @@ function drawClipsView() {
 function drawPostingView() {
   const box = $("#postingView"); if (!box) return;
   const o = S.overview;
-  if (!o) { put(box, `<div class="set-load">Loading posting queue…</div>`); return; }
-  const pst = p => p.status === "posted" ? `<span class="pill ok">Posted</span>` : p.status === "failed" ? `<span class="pill bad">Failed</span>` : p.status === "posting" ? `<span class="pill warn">Posting now</span>` : `<span class="pill warn">${clock(p.due_at)}</span>`;
-  put(box, `<div class="card"><div class="card-head"><div><h2>Post queue</h2><p class="sub">${o.paused ? "Paused. Recording and clipping carry on; nothing is posted." : "Queued clips go out at their scheduled time across connected accounts."}</p></div>
-      <div class="row"><button class="btn" data-act="go" data-v="settings" data-tab="apps">${ic("plug")}Manage accounts</button>
-        <button class="btn ${o.paused ? "primary" : ""}" data-act="pause">${ic(o.paused ? "play" : "pause")}${o.paused ? "Resume posting" : "Pause all posting"}</button></div></div>
-    ${o.posts.length ? `<div class="scroll"><table class="stack"><tr><th>When</th><th>Clip</th><th>Creator</th><th>Account</th><th class="num">Views</th><th></th></tr>
-    ${o.posts.map(p => `<tr><td data-l="Status">${pst(p)}</td><td data-l="Clip" class="c-main">${p.url ? `<a class="lnk" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}${p.error ? `<div class="err" style="margin:2px 0 0">${esc(p.error)}</div>` : ""}</td><td data-l="Creator">${esc(p.creator_name || "None")}</td><td data-l="Account">${esc(p.account_name)}</td><td data-l="Views" class="num">${p.views ?? "–"}</td>
-      <td class="c-act" style="text-align:right">${p.status === "scheduled" ? `<button class="btn sm" data-act="pcancel" data-id="${esc(p.id)}">Cancel</button>` : p.status === "failed" ? `<button class="btn sm" data-act="pretry" data-id="${esc(p.id)}">Retry</button>` : ""}</td></tr>`).join("")}</table></div>`
-    : `<div class="empty"><img src="/brand/favicon.svg" alt=""><b>Nothing queued or posted yet</b>Open any finished clip and choose accounts to post or schedule it.</div>`}</div>`);
+  const posts = S.postsList.length ? S.postsList : (o?.posts || []);
+  const paused = !!o?.paused;
+  const accMap = {"":"All accounts"}; (S.accounts || []).forEach(a => accMap[a.id] = `${a.label} · ${a.name}`);
+  const campMap = {"":"All campaigns"}; (S.campaigns.length ? S.campaigns : (S.status.campaigns || [])).forEach(c => campMap[c.id] = c.name);
+  const pst = p => p.status === "posted" ? `<span class="pill ok">Posted</span>` : p.status === "failed" ? `<span class="pill bad">Failed</span>` : p.status === "posting" ? `<span class="pill warn">Posting</span>` : `<span class="pill warn">${new Date(p.due_at*1000).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})}</span>`;
+
+  let bodyHtml = "";
+  if (S.schedMode === "list") {
+    bodyHtml = posts.length ? `<div class="scroll"><table class="stack"><tr><th>When</th><th>Clip</th><th>Campaign</th><th>Account</th><th class="num">Views</th><th></th></tr>
+    ${posts.map(p => `<tr><td data-l="Status">${pst(p)}</td><td data-l="Clip" class="c-main">${p.url ? `<a class="lnk" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}${p.error ? `<div class="err" style="margin:2px 0 0">${esc(p.error)}</div>` : ""}</td><td data-l="Campaign">${esc(p.campaign_name || p.creator_name || "—")}</td><td data-l="Account">${esc(p.account_name)}</td><td data-l="Views" class="num">${p.views ?? "–"}</td>
+      <td class="c-act" style="text-align:right">${p.status === "scheduled" ? `<button class="btn sm" data-act="reschednow" data-id="${esc(p.id)}">Post now</button> <button class="btn sm" data-act="pcancel" data-id="${esc(p.id)}">Cancel</button>` : p.status === "failed" ? `<button class="btn sm" data-act="pretry" data-id="${esc(p.id)}">Retry</button>` : ""}</td></tr>`).join("")}</table></div>`
+      : `<div class="empty"><img src="/brand/favicon.svg" alt=""><b>Nothing queued or posted yet</b>Open any clip to post immediately or schedule it on this calendar.</div>`;
+  } else {
+    const days = weekDays(S.schedWeek || 0);
+    const todayKey = weekDays(0).find(x => { const n = new Date(); return x.date.toDateString() === n.toDateString(); })?.key;
+    const byDay = {};
+    days.forEach(d => byDay[d.key] = []);
+    posts.forEach(p => {
+      if (p.status === "cancelled") return;
+      const dt = new Date(((p.status === "posted" ? p.posted_at : p.due_at) || p.due_at || 0) * 1000);
+      const k = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+      if (byDay[k]) byDay[k].push(p);
+    });
+    bodyHtml = `<div class="cal-grid">${days.map(d => `<div class="cal-day ${d.key === todayKey ? "today" : ""}">
+      <div class="cal-dh"><b>${d.label}</b><span>${d.dayNum}</span></div>
+      <div class="cal-list">${byDay[d.key].map(p => `<div class="cal-item">
+        ${p.cover ? `<img src="${esc(p.cover)}" alt="">` : ""}
+        <div class="cal-item-meta">${pst(p)}<span>${esc(p.platform)}</span></div>
+        <div class="cal-item-t">${p.url ? `<a class="lnk" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</div>
+        <div class="cal-item-meta"><span>${esc(p.account_name)}</span></div>
+        ${p.status === "scheduled" ? `<div class="row" style="gap:4px"><button class="btn sm" data-act="reschednow" data-id="${esc(p.id)}">Now</button><button class="btn sm ghost" data-act="pcancel" data-id="${esc(p.id)}">Cancel</button></div>` : p.status === "failed" ? `<button class="btn sm" data-act="pretry" data-id="${esc(p.id)}">Retry</button>` : ""}
+      </div>`).join("") || `<span class="sub" style="font-size:11px;padding:6px 2px">No posts</span>`}</div>
+    </div>`).join("")}</div>`;
+  }
+
+  put(box, `<div class="card"><div class="cal-head">
+      <div><h2>Posting Schedule</h2><p class="sub">${paused ? "Paused. Recording and clipping carry on; nothing is posted." : "Weekly calendar of queued and published clips across your accounts."}</p></div>
+      <div class="row">
+        <button class="btn sm ${S.schedMode === "cal" ? "primary" : ""}" data-act="schedmode" data-m="cal">${ic("calendar")}Calendar</button>
+        <button class="btn sm ${S.schedMode === "list" ? "primary" : ""}" data-act="schedmode" data-m="list">List</button>
+        ${S.schedMode === "cal" ? `<button class="btn sm" data-act="weeknav" data-d="-1">&lt;</button><button class="btn sm" data-act="weeknav" data-d="0">Today</button><button class="btn sm" data-act="weeknav" data-d="1">&gt;</button>` : ""}
+        <select id="schedAccFilter" style="height:32px;border-radius:8px;padding:0 8px;background:var(--frame-2);border:1px solid var(--line);color:var(--text)">${opts(accMap, S.schedAcc)}</select>
+        <select id="schedCampFilter" style="height:32px;border-radius:8px;padding:0 8px;background:var(--frame-2);border:1px solid var(--line);color:var(--text)">${opts(campMap, S.schedCamp)}</select>
+        <button class="btn ${paused ? "primary" : ""}" data-act="pause">${ic(paused ? "play" : "pause")}${paused ? "Resume" : "Pause"}</button>
+      </div></div>
+    ${bodyHtml}
+  </div>`);
 }
 function render() {
   drawShell(); drawJobs(); drawStream(); drawSelBar();
@@ -2387,6 +2758,7 @@ async function tick() {
     if (got.ai) S.status.ai = got.ai;
     if (got.unread != null) S.status.unread = got.unread;
     if (S.view === "overview") { S.overview = await api("/api/overview"); S.ovAt = Date.now(); }
+    if (S.view === "posting") loadSchedule();
     if (creatorId() && !creator()) return go("overview");
     render();
   } catch {}
@@ -2417,8 +2789,59 @@ $("#file").addEventListener("change", e => { attach(e.target.files); e.target.va
 document.addEventListener("dragover", e => { const a = $(".composer"); if (a) { e.preventDefault(); a.classList.add("over"); } });
 document.addEventListener("dragleave", () => $(".composer")?.classList.remove("over"));
 document.addEventListener("drop", e => { const a = $(".composer"); if (a) { e.preventDefault(); a.classList.remove("over"); attach(e.dataTransfer.files); } });
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.st && S.styleDraft) {
+    const k = t.dataset.st;
+    S.styleDraft[k] = t.type === "checkbox" ? t.checked : (["hook_size","hook_y","size","cap_y","per","outline"].includes(k) ? Number(t.value) : k === "cam_size" ? Number(t.value) : t.value);
+    updateStylePreview();
+    return;
+  }
+  if (t.dataset.stBox !== undefined && S.styleDraft) {
+    const idx = Number(t.dataset.stBox);
+    const cur = S.styleDraft.cam_box ? [...S.styleDraft.cam_box] : [0.0, 0.0, 0.28, 0.32];
+    cur[idx] = Math.max(0, Math.min(0.95, Number(t.value) || 0));
+    S.styleDraft.cam_box = cur;
+    updateStylePreview();
+    return;
+  }
+  if (t.dataset.cp && S.campDraft) {
+    const k = t.dataset.cp;
+    S.campDraft[k] = t.type === "checkbox" ? t.checked : (["logo_scale","logo_opacity","small_text_opacity"].includes(k) ? Number(t.value) : t.value);
+    const pv = $("#campPreview"); if (pv) pv.innerHTML = campPreviewHtml(S.campDraft);
+  }
+});
 document.addEventListener("change", async e => {
   const t = e.target;
+  if (t.id === "schedAccFilter") { S.schedAcc = t.value; return loadSchedule(); }
+  if (t.id === "schedCampFilter") { S.schedCamp = t.value; return loadSchedule(); }
+  if (t.id === "campLogoFile" && t.files?.[0]) {
+    const cid = t.dataset.cid; if (!cid) return;
+    const fd = new FormData(); fd.append("file", t.files[0]);
+    try {
+      const updated = await api(`/api/campaigns/${encodeURIComponent(cid)}/logo`, {method:"POST", body:fd});
+      S.campDraft = {...updated};
+      const i = S.campaigns.findIndex(x => x.id === cid); if (i >= 0) S.campaigns[i] = updated;
+      S.status.campaigns = S.campaigns;
+      drawCampaignsView();
+      toast("Brand logo uploaded", "ok");
+    } catch (err) { toast(err.message, "bad"); }
+    t.value = "";
+    return;
+  }
+  if (t.dataset.st && S.styleDraft) {
+    const k = t.dataset.st;
+    S.styleDraft[k] = t.type === "checkbox" ? t.checked : (["hook_size","hook_y","size","cap_y","per","outline"].includes(k) ? Number(t.value) : k === "cam_size" ? Number(t.value) : t.value);
+    if (k === "cam_mode" || k === "cam_source") drawStylesView();
+    else updateStylePreview();
+    return;
+  }
+  if (t.dataset.cp && S.campDraft) {
+    const k = t.dataset.cp;
+    S.campDraft[k] = t.type === "checkbox" ? t.checked : (k === "hashtags" ? t.value.split(/[\s,]+/).map(x => x.replace(/^#+/, "")).filter(Boolean) : t.value);
+    const pv = $("#campPreview"); if (pv) pv.innerHTML = campPreviewHtml(S.campDraft);
+    return;
+  }
   if (t.id === "ai_provider") { $("#ai_models").innerHTML = ""; if (S.ai && t.value !== S.ai.provider) { $("#ai_model").value = ""; $("#ai_base").value = ""; } return aiHints(); }
   if (t.dataset.sel) {
     const k = t.dataset.sel;
@@ -2662,8 +3085,85 @@ document.addEventListener("click", async e => {
     if (a === "ntgo") { closePops(); const l = d.link || ""; if (l.startsWith("/app")) { const [v, tab] = fromPath(l); return go(v, tab); } if (l.startsWith("/")) location.href = l; return; }
     if (a === "csave") return void await saveCreator();
     if (a === "cdiscard") { drawCreatorForm(); return toast("Changes discarded"); }
-    if (a === "pause") { await send("/api/settings", {paused:!S.overview.paused}, "PUT"); return loadOverview(); }
-    if (a === "pcancel" || a === "pretry") { await api(`/api/posts/${d.id}/${a === "pcancel" ? "cancel" : "retry"}`, {method:"POST"}); return loadOverview(); }
+    if (a === "newstyle") {
+      S.styleDraft = {name:"My Custom Style", layout:"blur", show_hook:true, hook_y:0, hook_size:96, hook_box:"#FFFFFF", hook_ink:"#14100E", show_captions:true, cap_y:0, font:"Poppins ExtraBold", size:132, animation:"bounce", base:"#FFFFFF", active:"#00F0FF", strong:"#FFFFFF", outline:7, upper:true, per:3, cam_mode:"off", cam_corner:"tr", cam_shape:"circle", cam_border_color:"#F59E0B", cam_size:0.28, cam_source:"auto", cam_box:null, _isPreset:false};
+      return drawStylesView();
+    }
+    if (a === "selstyle") {
+      const f = S.styles.find(x => x.id === d.id);
+      if (f) { S.styleDraft = {...f, _isPreset:false}; drawStylesView(); }
+      return;
+    }
+    if (a === "selpreset") {
+      const f = (S.stylePresets.length ? S.stylePresets : (S.status.style_presets || [])).find(x => x.id === d.id);
+      if (f) { S.styleDraft = {...f, _isPreset:true}; drawStylesView(); }
+      return;
+    }
+    if (a === "savestyle") {
+      const st = {...(S.styleDraft || {})}; const isNew = !st.id || st._isPreset;
+      delete st._isPreset; if (isNew) delete st.id;
+      const saved = isNew ? await send("/api/styles", st, "POST") : await send(`/api/styles/${encodeURIComponent(st.id)}`, st, "PUT");
+      S.styleDraft = {...saved, _isPreset:false};
+      const r = await api("/api/styles"); S.styles = r.styles || []; S.status.custom_styles = S.styles;
+      drawStylesView();
+      return toast("Style saved", "ok");
+    }
+    if (a === "delstyle") {
+      if (!await ask("Delete this style?", "Creators or campaigns using it will fall back to default captions.", "Delete style", true)) return;
+      await api(`/api/styles/${encodeURIComponent(d.id)}`, {method:"DELETE"});
+      S.styleDraft = null;
+      await loadStyles(); S.status.custom_styles = S.styles;
+      return toast("Style deleted", "ok");
+    }
+    if (a === "newcamp") {
+      S.campDraft = {name:"New Brand Campaign", brand:"", payout_info:"", brief:"", source_url:"", logo_pos:"bottom-right", logo_scale:0.18, logo_opacity:0.92, small_text:"", small_text_pos:"bottom", hashtags:[], style_id:"", language:"auto", autopost:false, accounts:[], min_score:75, schedule_hour:-1, active:true};
+      return drawCampaignsView();
+    }
+    if (a === "selcamp") {
+      const f = S.campaigns.find(x => x.id === d.id);
+      if (f) { S.campDraft = {...f}; drawCampaignsView(); }
+      return;
+    }
+    if (a === "savecamp") {
+      const c = {...(S.campDraft || {})};
+      const tagRaw = $("#campForm [data-cp='hashtags']")?.value ?? "";
+      c.hashtags = tagRaw.split(/[\s,]+/).map(x => x.replace(/^#+/, "")).filter(Boolean);
+      c.accounts = $$("#campForm [data-cpacc]:checked").map(i => i.value);
+      const saved = c.id ? await send(`/api/campaigns/${encodeURIComponent(c.id)}`, c, "PUT") : await send("/api/campaigns", c, "POST");
+      S.campDraft = {...saved};
+      await loadCampaigns(); S.status.campaigns = S.campaigns;
+      return toast("Campaign saved", "ok");
+    }
+    if (a === "delcamp") {
+      if (!await ask("Delete this campaign?", "Existing clips keep their files; the campaign rules and logo are removed.", "Delete campaign", true)) return;
+      await api(`/api/campaigns/${encodeURIComponent(d.id)}`, {method:"DELETE"});
+      S.campDraft = null;
+      await loadCampaigns(); S.status.campaigns = S.campaigns;
+      return toast("Campaign deleted", "ok");
+    }
+    if (a === "pickcamplogo") { $("#campLogoFile")?.click(); return; }
+    if (a === "delcamplogo") {
+      await api(`/api/campaigns/${encodeURIComponent(d.id)}/logo`, {method:"DELETE"});
+      if (S.campDraft) S.campDraft.logo_file = "";
+      await loadCampaigns(); S.status.campaigns = S.campaigns;
+      return toast("Logo removed");
+    }
+    if (a === "campclip") {
+      S.newCampId = d.id || "";
+      go("overview");
+      const optsBtn = $('[data-act="toggleopts"]');
+      const panel = $(".composer-opts");
+      if (panel && !panel.classList.contains("open")) optsBtn?.click();
+      return toast("Campaign selected for your next video", "ok");
+    }
+    if (a === "schedmode") { S.schedMode = d.m || "cal"; return drawPostingView(); }
+    if (a === "weeknav") { const v = Number(d.d); S.schedWeek = v === 0 ? 0 : (S.schedWeek || 0) + v; return drawPostingView(); }
+    if (a === "reschednow") {
+      await send(`/api/posts/${encodeURIComponent(d.id)}/reschedule`, {due_at: Math.floor(Date.now() / 1000) + 5});
+      toast("Moved to post now", "ok"); await loadOverview(); return loadSchedule();
+    }
+    if (a === "pause") { await send("/api/settings", {paused:!S.overview?.paused}, "PUT"); await loadOverview(); return loadSchedule(); }
+    if (a === "pcancel" || a === "pretry") { await api(`/api/posts/${d.id}/${a === "pcancel" ? "cancel" : "retry"}`, {method:"POST"}); await loadOverview(); return loadSchedule(); }
     if (a === "ssave") { await saveSettings(); toast("Saved", "ok"); return drawSettings(); }
     if (a === "plansave") {
       const p = {}; $$("#sform [data-plan]").forEach(i => { (p[i.dataset.plan] ??= {})[i.dataset.f] = Number(i.value); });
@@ -2678,15 +3178,48 @@ document.addEventListener("click", async e => {
       const body = {}; $$("#clipdlg [data-f]").forEach(i => body[i.dataset.f] = i.type === "number" ? Number(i.value) : i.value);
       await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, body); toast("Re-making the clip…", "ok"); return tick();
     }
-    if (a === "postnow" || a === "postqueue") {
+    if (a === "togglelater") { const lb = $("#laterBox"); if (lb) lb.hidden = !lb.hidden; return; }
+    if (a === "laterpreset") { const lt = $("#laterTime"); if (lt && d.h) lt.value = d.h; return; }
+    if (a === "postnow" || a === "postqueue" || a === "postlater") {
       const accs = $$("#clipdlg [data-pacc]:checked").map(i => i.value);
       if (!accs.length) return toast("Tick at least one account first.", "bad");
       if (a === "postnow" && !await ask("Post now?", `This clip goes to ${accs.length} account${accs.length > 1 ? "s" : ""} straight away.`, "Post now")) return;
-      await send("/api/posts", {job:D.jid, clip:D.cid, accounts:accs, now:a === "postnow"});
-      toast(a === "postnow" ? "Posting now" : "Added to the queue", "ok"); return tick();
+      const payload = {job:D.jid, clip:D.cid, accounts:accs, now:a === "postnow"};
+      if (a === "postlater") {
+        const dv = $("#laterDate")?.value, tv = $("#laterTime")?.value || "12:00";
+        if (!dv) return toast("Pick a date first.", "bad");
+        const dt = new Date(`${dv}T${tv}`);
+        if (isNaN(dt.getTime())) return toast("Invalid date or time.", "bad");
+        payload.due_at = Math.floor(dt.getTime() / 1000);
+      }
+      await send("/api/posts", payload);
+      toast(a === "postnow" ? "Posting now" : a === "postlater" ? "Scheduled for later" : "Added to the queue", "ok");
+      if (a === "postlater" && $("#laterBox")) $("#laterBox").hidden = true;
+      return tick();
     }
   } catch (err) { b.disabled = false; toast(err.message, "bad"); }
 });
+
+(() => {
+  let drag = null;
+  document.addEventListener("mousedown", e => {
+    const g = e.target.closest?.("#camGuide");
+    if (!g || !S.styleDraft) return;
+    const r = g.getBoundingClientRect();
+    drag = {g, r, x0: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y0: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))};
+  });
+  document.addEventListener("mousemove", e => {
+    if (!drag || !S.styleDraft) return;
+    const x1 = Math.max(0, Math.min(1, (e.clientX - drag.r.left) / drag.r.width));
+    const y1 = Math.max(0, Math.min(1, (e.clientY - drag.r.top) / drag.r.height));
+    const bx = Math.min(drag.x0, x1), by = Math.min(drag.y0, y1);
+    const bw = Math.max(0.08, Math.abs(x1 - drag.x0)), bh = Math.max(0.08, Math.abs(y1 - drag.y0));
+    S.styleDraft.cam_box = [Number(bx.toFixed(3)), Number(by.toFixed(3)), Number(bw.toFixed(3)), Number(bh.toFixed(3))];
+    S.styleDraft.cam_box.forEach((v, idx) => { const inp = $(`[data-st-box="${idx}"]`); if (inp) inp.value = v; });
+    updateStylePreview();
+  });
+  document.addEventListener("mouseup", () => { drag = null; });
+})();
 
 /* ============================================================ video detail & virtualized snapshot strip */
 const V = {jid: null, loaded: false, lastStatus: "", loadingMore: false, scenes: [], snapshots: [], moments: [], nextSnapCursor: null, nextMomentCursor: null, totalSnaps: 0, totalMoments: 0, activeSnapId: null, activeMomentIdx: -1, raf: 0, captionsStatus: "", captionsMsg: "", facecamBox: null};

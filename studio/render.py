@@ -458,11 +458,81 @@ def _groups(words, per):
     return out
 
 
-def geometry(src_w, src_h, layout):
+def _rgb_to_ass(color: str, fallback: str = "FFFFFF") -> str:
+    """Convert #RRGGBB (RGB hex) or 6-hex ASS BBGGRR into ASS BBGGRR."""
+    s = str(color or "").strip()
+    if re.fullmatch(r"#[0-9A-Fa-f]{6}", s):
+        return f"{s[5:7]}{s[3:5]}{s[1:3]}".upper()
+    if re.fullmatch(r"[0-9A-Fa-f]{6}", s):
+        return s.upper()
+    return fallback
+
+
+def _rgb_tuple(color: str, fallback=(245, 158, 11)) -> tuple[int, int, int]:
+    s = str(color or "").strip()
+    if re.fullmatch(r"#[0-9A-Fa-f]{6}", s):
+        return int(s[1:3], 16), int(s[3:5], 16), int(s[5:7], 16)
+    return fallback
+
+
+def _merge_style(style_name: str, style_cfg: dict = None) -> dict:
+    """Combine built-in STYLES entry with optional custom style_cfg overrides."""
+    base = dict(STYLES.get(style_name, STYLES["bounce"]))
+    st = {
+        "font": base["font"],
+        "size": int(base["size"]),
+        "base": _rgb_to_ass(base["base"], "FFFFFF"),
+        "active": _rgb_to_ass(base["active"], "00F0FF"),
+        "strong": _rgb_to_ass(base["strong"], "FFFFFF"),
+        "outline": int(base["outline"]),
+        "pop": int(base["pop"]),
+        "upper": bool(base["upper"]),
+        "per": int(base["per"]),
+        "hook_box": _rgb_to_ass(base.get("hook_box", HOOK["box"]), HOOK["box"]),
+        "hook_ink": _rgb_to_ass(base.get("hook_ink", HOOK["ink"]), HOOK["ink"]),
+        "hook_size": int(HOOK["size"]),
+        "show_hook": True,
+        "show_captions": True,
+        "hook_y": 0,
+        "cap_y": 0,
+        "animation": "clean" if style_name == "clean" else "bounce",
+    }
+    if not isinstance(style_cfg, dict) or not style_cfg:
+        return st
+    if style_cfg.get("font") in FONT_FILES:
+        st["font"] = style_cfg["font"]
+    for k in ("size", "outline", "per", "hook_size", "hook_y", "cap_y"):
+        if style_cfg.get(k) is not None:
+            st[k] = int(style_cfg[k])
+    for ck in ("base", "active", "strong", "hook_box", "hook_ink"):
+        if style_cfg.get(ck):
+            st[ck] = _rgb_to_ass(style_cfg[ck], st[ck])
+    if "upper" in style_cfg:
+        st["upper"] = bool(style_cfg["upper"])
+    if "show_hook" in style_cfg:
+        st["show_hook"] = bool(style_cfg["show_hook"])
+    if "show_captions" in style_cfg:
+        st["show_captions"] = bool(style_cfg["show_captions"])
+    anim = str(style_cfg.get("animation") or st["animation"]).lower()
+    st["animation"] = anim
+    if anim == "clean":
+        st["pop"] = 104
+    elif anim == "plain":
+        st["pop"] = 100
+    elif anim == "comic":
+        st["pop"] = max(st["pop"], 120)
+        st["outline"] = max(st["outline"], 9)
+    return st
+
+
+def geometry(src_w, src_h, layout, cam_mode: str = ""):
     """Where the video sits in the 1080x1920 frame, and where hook and captions go."""
-    if src_h >= src_w and layout not in ("crop", "multishot") and layout not in FACECAM_LAYOUTS:
+    if cam_mode == "bottom":
+        top_h = int(round(H * 0.62 / 2)) * 2  # Top 62% (1190px) gameplay + Bottom 38% (730px) facecam
+        return "facecam", top_h, 240, top_h
+    if src_h >= src_w and layout not in ("crop", "multishot") and layout not in FACECAM_LAYOUTS and cam_mode != "corner":
         layout = "crop"  # already vertical or square: nothing to gain from a blurred fill
-    if layout in FACECAM_LAYOUTS:
+    if layout in FACECAM_LAYOUTS and cam_mode != "corner":
         top_h = int(round(H * 0.38 / 2)) * 2  # Top 38% (730px) facecam + Bottom 62% (1190px) gameplay
         return layout, top_h, top_h, 1420
     if layout in ("blur", "multishot"):
@@ -477,11 +547,11 @@ def geometry(src_w, src_h, layout):
     return layout, fg_h, max(230, top - 190), min(1640, top + fg_h + 180)
 
 
-def _hook_events(hook, dur, y, style_name="bounce"):
+def _hook_events(hook, dur, y, style_name="bounce", hook_size=None, hook_box_hex=None):
     """The heading: styled text in a rounded pill box that fits it, on one line or two balanced ones."""
     st = STYLES.get(style_name, STYLES["bounce"])
-    hook_box = st.get("hook_box", HOOK["box"])
-    f, size = _Font.get(HOOK["font"]), HOOK["size"]
+    hook_box = _rgb_to_ass(hook_box_hex, st.get("hook_box", HOOK["box"])) if hook_box_hex else st.get("hook_box", HOOK["box"])
+    f, size = _Font.get(HOOK["font"]), int(hook_size or HOOK["size"])
     words = hook.split()
     if not words:
         return []
@@ -503,10 +573,10 @@ def _hook_events(hook, dur, y, style_name="bounce"):
            f"l {n(x0 + r)} {n(y1)} b {n(x0)} {n(y1)} {n(x0)} {n(y1)} {n(x0)} {n(y1 - r)} "
            f"l {n(x0)} {n(y0 + r)} b {n(x0)} {n(y0)} {n(x0)} {n(y0)} {n(x0 + r)} {n(y0)}")
     span = f"{_ts(0)},{_ts(dur)}"
-    ev = [f"Dialogue: 3,{span},Hook,,0,0,0,,{{\\an7\\pos(0,0)\\fad(160,0)\\c&H{hook_box}&\\p1}}{box}{{\\p0}}"]
+    ev = [f"Dialogue: 3,{span},Hook,,0,0,0,,{{\\an7\\pos(0,0)\\c&H{hook_box}&\\p1}}{box}{{\\p0}}"]
     for i, line in enumerate(lines):
         cy = y - line_h * (len(lines) - 1) / 2 + i * line_h - f.cap_shift(size)
-        ev.append(f"Dialogue: 4,{span},Hook,,0,0,0,,{{\\an5\\pos({W // 2},{cy:.0f})\\fad(160,0)\\fs{size}}}{line}")
+        ev.append(f"Dialogue: 4,{span},Hook,,0,0,0,,{{\\an5\\pos({W // 2},{cy:.0f})\\fs{size}}}{line}")
     return ev
 
 
@@ -538,9 +608,11 @@ def _pill_events(label: str, dur: float, y: float, box_col: str = "14100E", ink_
     ]
 
 
-def build_ass(words, start, end, hook, style_name, highlight, hook_y, cap_y, top_label: str = "", bottom_label: str = "") -> str:
-    st = STYLES.get(style_name, STYLES["bounce"])
-    hook_ink = st.get("hook_ink", HOOK["ink"])
+def build_ass(words, start, end, hook, style_name, highlight, hook_y, cap_y, top_label: str = "", bottom_label: str = "", style_cfg: dict = None, overlay_cfg: dict = None) -> str:
+    st = _merge_style(style_name, style_cfg)
+    hook_ink = st["hook_ink"]
+    eff_hook_y = st["hook_y"] if st["hook_y"] > 0 else hook_y
+    eff_cap_y = st["cap_y"] if st["cap_y"] > 0 else cap_y
     words = [dict(w, s=w["s"] - CAPTION_LEAD, e=w["e"] - CAPTION_LEAD) for w in words]
     strong = {_key(h) for h in highlight if _key(h)}
     head = f"""[Script Info]
@@ -553,23 +625,40 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,{st['font']},{st['size']},&H00{st['base']},&H00{st['base']},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,{st['outline']},0,5,0,0,0,1
-Style: Hook,{HOOK['font']},{HOOK['size']},&H00{hook_ink},&H00{hook_ink},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
+Style: Hook,{HOOK['font']},{st['hook_size']},&H00{hook_ink},&H00{hook_ink},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
+Style: Small,Poppins ExtraBold,44,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,5,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     dur = end - start
-    ev = _hook_events(brain.censor_profanity(_clean(hook)), dur, hook_y, style_name=style_name)
+    ev = []
+    if st["show_hook"]:
+        ev += _hook_events(brain.censor_profanity(_clean(hook)), dur, eff_hook_y, style_name=style_name,
+                           hook_size=st["hook_size"], hook_box_hex=st["hook_box"])
     if top_label:
         ev += _pill_events(brain.censor_profanity(top_label), dur, 120, box_col="14100E", ink_col="FFFFFF")
     if bottom_label:
         ev += _pill_events(brain.censor_profanity(bottom_label), dur, 1080, box_col="00EAFF", ink_col="0A0A0A")
+
+    small_text = brain.censor_profanity(_clean((overlay_cfg or {}).get("small_text") or ""))
+    if small_text:
+        sm_pos = str((overlay_cfg or {}).get("small_text_pos") or "bottom").lower()
+        sm_y = 140 if sm_pos == "top" else 1710
+        sm_op = max(0.25, min(1.0, float((overlay_cfg or {}).get("small_text_opacity") or 0.9)))
+        alpha_hex = f"{int(round((1.0 - sm_op) * 255)):02X}"
+        ev.append(f"Dialogue: 5,{_ts(0)},{_ts(dur)},Small,,40,40,0,,{{\\an5\\pos({W // 2},{sm_y})\\alpha&H{alpha_hex}&}}{small_text}")
+
+    if not st["show_captions"]:
+        return head + "\n".join(ev) + "\n"
+
     f = _Font.get(st["font"])
     inside = [dict(w, w=_clean(w["w"])) for w in words if w["s"] >= start - 0.05 and w["s"] < end]
     inside = sorted((w for w in inside if w["w"]), key=lambda w: w["s"])
     for i, w in enumerate(inside[:-1]):
         w["e"] = max(w["s"], min(w["e"], inside[i + 1]["s"]))
     groups = _groups(inside, st["per"])
+    anim = st["animation"]
     for gi, g in enumerate(groups):
         g_start = max(0.0, g[0]["s"] - start)
         g_end = min(g[-1]["e"] + 0.25, groups[gi + 1][0]["s"] if gi + 1 < len(groups) else end) - start
@@ -584,21 +673,34 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             # they are not placed one by one. The line is drawn whole and centred, in a font the system has for it.
             line = " ".join(texts)
             fs = max(44, min(int(st["size"] * 0.7), int(1500 / max(1, len(line)) * 1.6)))
-            ev.append(f"Dialogue: 1,{_ts(g_start)},{_ts(g_end)},Cap,,60,60,0,,{{\\an5\\pos({W // 2},{cap_y:.0f})\\q0\\fs{fs}}}{line}")
+            ev.append(f"Dialogue: 1,{_ts(g_start)},{_ts(g_end)},Cap,,60,60,0,,{{\\an5\\pos({W // 2},{eff_cap_y:.0f})\\q0\\fs{fs}}}{line}")
             continue
         size = st["size"]
-        gap = f.width("n n", size) - 2 * f.width("n", size) + (2 * st["outline"] + 6) * size / st["size"]   # a space, plus room for both outlines
+        gap = f.width("n n", size) - 2 * f.width("n", size) + (2 * st["outline"] + 6) * size / max(1, st["size"])
         total = sum(f.width(t, size) for t in texts) + gap * (len(texts) - 1)
         if total > CAP_MAX_W:                                  # a long phrase: shrink it to fit, never run off the frame
             size = max(36, int(size * CAP_MAX_W / total))
-            gap = f.width("n n", size) - 2 * f.width("n", size) + (2 * st["outline"] + 6) * size / st["size"]   # a space, plus room for both outlines
+            gap = f.width("n n", size) - 2 * f.width("n", size) + (2 * st["outline"] + 6) * size / max(1, st["size"])
             total = sum(f.width(t, size) for t in texts) + gap * (len(texts) - 1)
-        cy = cap_y - f.cap_shift(size)
+
+        if anim in ("box", "pill"):
+            pad_x, pad_y = 26, 14
+            em_h = f.em(size) * 1.15
+            bx0, by0 = (W - total) / 2 - pad_x, eff_cap_y - em_h / 2 - pad_y
+            bx1, by1 = (W + total) / 2 + pad_x, eff_cap_y + em_h / 2 + pad_y
+            rad = 8 if anim == "box" else min(28, (by1 - by0) / 2)
+            nv = lambda v: f"{v:.0f}"                                                  # noqa: E731
+            pbox = (f"m {nv(bx0 + rad)} {nv(by0)} l {nv(bx1 - rad)} {nv(by0)} b {nv(bx1)} {nv(by0)} {nv(bx1)} {nv(by0)} {nv(bx1)} {nv(by0 + rad)} "
+                    f"l {nv(bx1)} {nv(by1 - rad)} b {nv(bx1)} {nv(by1)} {nv(bx1)} {nv(by1)} {nv(bx1 - rad)} {nv(by1)} "
+                    f"l {nv(bx0 + rad)} {nv(by1)} b {nv(bx0)} {nv(by1)} {nv(bx0)} {nv(by1)} {nv(bx0)} {nv(by1 - rad)} "
+                    f"l {nv(bx0)} {nv(by0 + rad)} b {nv(bx0)} {nv(by0)} {nv(bx0)} {nv(by0)} {nv(bx0 + rad)} {nv(by0)}")
+            ev.append(f"Dialogue: 0,{_ts(g_start)},{_ts(g_end)},Cap,,0,0,0,,{{\\an7\\pos(0,0)\\bord0\\c&H14100E&\\p1}}{pbox}{{\\p0}}")
+
+        cy = eff_cap_y - f.cap_shift(size)
         x = (W - total) / 2
-        p = st["pop"]
         for i, (w, t) in enumerate(zip(g, texts)):
             wd = f.width(t, size)
-            p = max(104, min(st["pop"], 100 + int(2200 / max(wd, 1))))   # long words grow less, so they never touch their neighbours
+            p = max(104, min(st["pop"], 100 + int(2200 / max(wd, 1)))) if st["pop"] > 100 else 100
             pos = f"\\an5\\pos({x + wd / 2:.0f},{cy:.0f})\\fs{size}"
             x += wd + gap
             a = max(g_start, w["s"] - start)
@@ -606,45 +708,134 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             base = st["strong"] if _key(w["w"]) in strong else st["base"]
             if a - g_start >= 0.02:                                                   # waiting to be said
                 ev.append(f"Dialogue: 1,{_ts(g_start)},{_ts(a)},Cap,,0,0,0,,{{{pos}\\c&H{base}&}}{t}")
-            if b - a >= 0.02:                                                         # being said: colour and a quick pop, in front
-                ev.append(f"Dialogue: 2,{_ts(a)},{_ts(b)},Cap,,0,0,0,,{{{pos}\\c&H{st['active']}&\\fscx94\\fscy94"
-                          f"\\t(0,90,\\fscx{p}\\fscy{p})\\t(90,200,\\fscx{p - 5}\\fscy{p - 5})}}{t}")
+            if b - a >= 0.02:                                                         # being said: colour and optional pop
+                if p > 100:
+                    ev.append(f"Dialogue: 2,{_ts(a)},{_ts(b)},Cap,,0,0,0,,{{{pos}\\c&H{st['active']}&\\fscx94\\fscy94"
+                              f"\\t(0,90,\\fscx{p}\\fscy{p})\\t(90,200,\\fscx{p - 5}\\fscy{p - 5})}}{t}")
+                else:
+                    ev.append(f"Dialogue: 2,{_ts(a)},{_ts(b)},Cap,,0,0,0,,{{{pos}\\c&H{st['active']}&}}{t}")
             if g_end - b >= 0.02:                                                     # said
-                ev.append(f"Dialogue: 1,{_ts(b)},{_ts(g_end)},Cap,,0,0,0,,{{{pos}\\c&H{base}&\\fscx{p - 5}\\fscy{p - 5}"
-                          f"\\t(0,90,\\fscx100\\fscy100)}}{t}")
+                if p > 100:
+                    ev.append(f"Dialogue: 1,{_ts(b)},{_ts(g_end)},Cap,,0,0,0,,{{{pos}\\c&H{base}&\\fscx{p - 5}\\fscy{p - 5}"
+                              f"\\t(0,90,\\fscx100\\fscy100)}}{t}")
+                else:
+                    ev.append(f"Dialogue: 1,{_ts(b)},{_ts(g_end)},Cap,,0,0,0,,{{{pos}\\c&H{base}&}}{t}")
     return head + "\n".join(ev) + "\n"
 
 
-def _facecam_stack_chain(in_pad: str, out_pad: str, tag: str, cam_box: tuple, zoom_gameplay: float = 1.0) -> str:
-    """Crops detected corner/mid-side facecam into Top 38% (1080x730) and shifts clean gameplay into Bottom 62% (1080x1190)."""
+def _facecam_stack_chain(in_pad: str, out_pad: str, tag: str, cam_box: tuple, zoom_gameplay: float = 1.0,
+                         cam_mode: str = "top", video_box=None) -> str:
+    """Stack detected/manual facecam and clean gameplay (cam on top 38% or bottom 38%)."""
     cx, cy, cw, ch = cam_box
     top_h = int(round(H * 0.38 / 2)) * 2   # 730
     bot_h = H - top_h                      # 1190
-    zg = max(1.0, float(zoom_gameplay or 1.0))
-    if zg <= 1.01:
-        gw = 0.5600
-        if cx + cw * 0.5 < 0.5:
-            gx = max(0.2200, min(1.0 - gw, round(cx + cw, 4)))
-        else:
-            gx = max(0.0, min(0.2200, round(cx - gw, 4)))
-        gp_crop = f"crop=iw*{gw:.4f}:ih:iw*{gx:.4f}:0"
+    if isinstance(video_box, (list, tuple)) and len(video_box) == 4:
+        vx, vy, vw, vh = [float(v) for v in video_box]
+        gp_crop = f"crop=iw*{vw:.4f}:ih*{vh:.4f}:iw*{vx:.4f}:ih*{vy:.4f}"
     else:
-        gw = round(0.5600 / zg, 4)
-        gh = round(1.0 / zg, 4)
-        gy = round((1.0 - gh) * 0.5, 4)
-        if cx + cw * 0.5 < 0.5:
-            gx = max(round(cx + cw, 4), min(round(1.0 - gw, 4), round(0.5 - gw * 0.5, 4)))
+        zg = max(1.0, float(zoom_gameplay or 1.0))
+        if zg <= 1.01:
+            gw = 0.5600
+            if cx + cw * 0.5 < 0.5:
+                gx = max(0.2200, min(1.0 - gw, round(cx + cw, 4)))
+            else:
+                gx = max(0.0, min(0.2200, round(cx - gw, 4)))
+            gp_crop = f"crop=iw*{gw:.4f}:ih:iw*{gx:.4f}:0"
         else:
-            gx = max(0.0, min(round(cx - gw, 4), round(0.5 - gw * 0.5, 4)))
-        gp_crop = f"crop=iw*{gw:.4f}:ih*{gh:.4f}:iw*{gx:.4f}:ih*{gy:.4f}"
+            gw = round(0.5600 / zg, 4)
+            gh = round(1.0 / zg, 4)
+            gy = round((1.0 - gh) * 0.5, 4)
+            if cx + cw * 0.5 < 0.5:
+                gx = max(round(cx + cw, 4), min(round(1.0 - gw, 4), round(0.5 - gw * 0.5, 4)))
+            else:
+                gx = max(0.0, min(round(cx - gw, 4), round(0.5 - gw * 0.5, 4)))
+            gp_crop = f"crop=iw*{gw:.4f}:ih*{gh:.4f}:iw*{gx:.4f}:ih*{gy:.4f}"
+    stack = f"[bot_{tag}][top_{tag}]vstack" if cam_mode == "bottom" else f"[top_{tag}][bot_{tag}]vstack"
     return (
         f"{in_pad}split=2[fc_t_{tag}][fc_b_{tag}];"
         f"[fc_t_{tag}]crop=iw*{cw:.4f}:ih*{ch:.4f}:iw*{cx:.4f}:ih*{cy:.4f},"
         f"scale={W}:{top_h}:force_original_aspect_ratio=increase,crop={W}:{top_h},setsar=1[top_{tag}];"
         f"[fc_b_{tag}]{gp_crop},"
         f"scale={W}:{bot_h}:force_original_aspect_ratio=increase,crop={W}:{bot_h},setsar=1[bot_{tag}];"
-        f"[top_{tag}][bot_{tag}]vstack,{COLOR_PUNCH},setsar=1{out_pad};"
+        f"{stack},{COLOR_PUNCH},setsar=1{out_pad};"
     )
+
+
+def _facecam_corner_chain(base_layout: str, fg_h: int, cam_box: tuple, focus_x: float, src_w: int, src_h: int,
+                          style_cfg: dict = None) -> str:
+    """Full-frame gameplay base with floating corner PiP facecam (circle, rounded, or rect)."""
+    sc = style_cfg or {}
+    cx, cy, cw, ch = cam_box
+    corner = str(sc.get("cam_corner") or "tr").lower()
+    shape = str(sc.get("cam_shape") or "circle").lower()
+    cam_size = max(0.18, min(0.42, float(sc.get("cam_size") or 0.28)))
+    border_hex = str(sc.get("cam_border_color") or "#F59E0B").lstrip("#")
+    cr, cg, cb = _rgb_tuple("#" + border_hex)
+    pw = int(round(W * cam_size / 2)) * 2
+    ph = pw if shape == "circle" else int(round(pw * 0.85 / 2)) * 2
+    video_box = sc.get("video_box")
+
+    fc = [f"[0:v]fps={config.OUT_FPS},split=2[bg_src][cam_src];"]
+    if isinstance(video_box, (list, tuple)) and len(video_box) == 4:
+        vx, vy, vw, vh = [float(v) for v in video_box]
+        fc.append(f"[bg_src]crop=iw*{vw:.4f}:ih*{vh:.4f}:iw*{vx:.4f}:ih*{vy:.4f},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},{COLOR_PUNCH},setsar=1[base_bg];")
+    elif base_layout == "crop":
+        if abs(float(focus_x) - 0.5) > 0.02:
+            fc.append("[bg_src]" + _filter_speaker_crop(focus_x, src_w, src_h) + "[base_bg];")
+        else:
+            fc.append(f"[bg_src]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},{COLOR_PUNCH},setsar=1[base_bg];")
+    else:
+        bfg_h = 1000 if base_layout == "zoom" else fg_h
+        fc.append(
+            f"[bg_src]split=2[ba][bb];"
+            f"[ba]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=6:2,"
+            f"scale={W}:{H},eq=brightness=-0.14:saturation=1.15[bbg];"
+            f"[bb]scale={W}:{bfg_h}:force_original_aspect_ratio=increase,crop={W}:{bfg_h},{COLOR_PUNCH}[bfg];"
+            f"[bbg][bfg]overlay=0:(H-h)/2,setsar=1[base_bg];"
+        )
+
+    cam_crop = f"[cam_src]crop=iw*{cw:.4f}:ih*{ch:.4f}:iw*{cx:.4f}:ih*{cy:.4f},"
+    if shape == "circle":
+        bw = 8
+        r_out = pw // 2
+        r_in = r_out - bw
+        fc.append(
+            f"{cam_crop}scale={pw}:{ph}:force_original_aspect_ratio=increase,crop={pw}:{ph},{COLOR_PUNCH},format=rgba,"
+            f"geq=r='if(gt(hypot(X-{r_out},Y-{r_out}),{r_in}),{cr},r(X,Y))':"
+            f"g='if(gt(hypot(X-{r_out},Y-{r_out}),{r_in}),{cg},g(X,Y))':"
+            f"b='if(gt(hypot(X-{r_out},Y-{r_out}),{r_in}),{cb},b(X,Y))':"
+            f"a='if(lte(hypot(X-{r_out},Y-{r_out}),{r_out}),255,0)'[pip];"
+        )
+    elif shape == "rounded":
+        bw = 6
+        rad = 26
+        in_w, in_h = max(8, pw - 2 * bw), max(8, ph - 2 * bw)
+        fc.append(
+            f"{cam_crop}scale={in_w}:{in_h}:force_original_aspect_ratio=increase,crop={in_w}:{in_h},{COLOR_PUNCH},"
+            f"pad={pw}:{ph}:{bw}:{bw}:color=0x{border_hex[:6]},format=rgba,"
+            f"geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
+            f"a='if(lt(X,{rad})*lt(Y,{rad})*gt(hypot({rad}-X,{rad}-Y),{rad})+"
+            f"gt(X,W-{rad})*lt(Y,{rad})*gt(hypot(X-(W-{rad}),{rad}-Y),{rad})+"
+            f"lt(X,{rad})*gt(Y,H-{rad})*gt(hypot({rad}-X,Y-(H-{rad})),{rad})+"
+            f"gt(X,W-{rad})*gt(Y,H-{rad})*gt(hypot(X-(W-{rad}),Y-(H-{rad})),{rad}),0,255)'[pip];"
+        )
+    else:
+        bw = 6
+        in_w, in_h = max(8, pw - 2 * bw), max(8, ph - 2 * bw)
+        fc.append(
+            f"{cam_crop}scale={in_w}:{in_h}:force_original_aspect_ratio=increase,crop={in_w}:{in_h},{COLOR_PUNCH},"
+            f"pad={pw}:{ph}:{bw}:{bw}:color=0x{border_hex[:6]},setsar=1[pip];"
+        )
+
+    pos_map = {
+        "tr": "x=W-w-36:y=110",
+        "tl": "x=36:y=110",
+        "br": "x=W-w-36:y=H-h-240",
+        "bl": "x=36:y=H-h-240",
+    }
+    ov_pos = pos_map.get(corner, pos_map["tr"])
+    fc.append(f"[base_bg][pip]overlay={ov_pos}:format=auto,setsar=1[v0];")
+    return "".join(fc)
 
 
 def _filter_speaker_crop(focus_x: float = 0.5, src_w: int = 1920, src_h: int = 1080) -> str:
@@ -659,13 +850,25 @@ def _filter_speaker_crop(focus_x: float = 0.5, src_w: int = 1920, src_h: int = 1
     return f"crop=iw*{crop_w_frac:.4f}:ih:iw*{crop_x_frac:.4f}:0,scale={W}:{H},{COLOR_PUNCH},setsar=1"
 
 
-def _filter(layout, fg_h, facecam_box=None, focus_x: float = 0.5, src_w: int = 1920, src_h: int = 1080):
-    if layout in FACECAM_LAYOUTS:
+def _filter(layout, fg_h, facecam_box=None, focus_x: float = 0.5, src_w: int = 1920, src_h: int = 1080, style_cfg: dict = None):
+    sc = style_cfg or {}
+    cam_mode = str(sc.get("cam_mode") or "").lower()
+    video_box = sc.get("video_box")
+    if cam_mode == "corner":
+        cam_box = resolve_facecam_box("facecam", facecam_box)
+        if cam_box is not None:
+            return _facecam_corner_chain(layout if layout in ("crop", "blur", "zoom") else "crop", fg_h, cam_box, focus_x, src_w, src_h, sc)
+    if layout in FACECAM_LAYOUTS or cam_mode in ("top", "bottom"):
         cam_box = resolve_facecam_box(layout, facecam_box)
         if cam_box is not None:
-            return f"[0:v]fps={config.OUT_FPS}[v_fps];" + _facecam_stack_chain("[v_fps]", "[v0]", "main", cam_box)
+            return f"[0:v]fps={config.OUT_FPS}[v_fps];" + _facecam_stack_chain(
+                "[v_fps]", "[v0]", "main", cam_box, cam_mode=("bottom" if cam_mode == "bottom" else "top"), video_box=video_box
+            )
         # Never crop a bogus corner when no PiP facecam exists; keep full wide frame + blurred fill
         layout = "blur"
+    if isinstance(video_box, (list, tuple)) and len(video_box) == 4:
+        vx, vy, vw, vh = [float(v) for v in video_box]
+        return f"[0:v]fps={config.OUT_FPS},crop=iw*{vw:.4f}:ih*{vh:.4f}:iw*{vx:.4f}:ih*{vy:.4f},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},{COLOR_PUNCH},setsar=1[v0];"
     if layout == "crop":
         if abs(float(focus_x) - 0.5) > 0.02:
             return f"[0:v]fps={config.OUT_FPS}," + _filter_speaker_crop(focus_x, src_w, src_h) + "[v0];"
@@ -811,15 +1014,53 @@ def _comparison_split_filter(t_top: tuple[float, float], t_bot: tuple[float, flo
     )
 
 
+def _logo_overlay_filter(work: Path, overlay_cfg: dict | None, logo_idx: int) -> tuple[list[str], str, str]:
+    """Prepare optional brand logo image inside work dir and return (extra_in_args, filter_chain, out_pad)."""
+    cfg = overlay_cfg or {}
+    raw_logo = cfg.get("logo_path")
+    if not raw_logo:
+        return [], "", "[v0]"
+    lp = Path(str(raw_logo))
+    if not lp.is_file():
+        return [], "", "[v0]"
+    ext = lp.suffix.lower() if lp.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") else ".png"
+    logo_rel = f"logo{ext}"
+    shutil.copyfile(lp, work / logo_rel)
+
+    scale = max(0.06, min(0.45, float(cfg.get("logo_scale") or 0.18)))
+    opacity = max(0.15, min(1.0, float(cfg.get("logo_opacity") or 0.92)))
+    lw = max(48, min(520, int(round(W * scale / 2)) * 2))
+    pos_key = str(cfg.get("logo_pos") or "bottom-right").lower()
+    pos_map = {
+        "top-left": "x=36:y=90",
+        "top-center": "x=(W-w)/2:y=90",
+        "top-right": "x=W-w-36:y=90",
+        "bottom-left": "x=36:y=H-h-220",
+        "bottom-center": "x=(W-w)/2:y=H-h-220",
+        "bottom-right": "x=W-w-36:y=H-h-220",
+    }
+    ov_pos = pos_map.get(pos_key, pos_map["bottom-right"])
+    flt = (
+        f"[{logo_idx}:v]scale={lw}:-2:flags=bicubic,format=rgba,colorchannelmixer=aa={opacity:.2f}[lg_s];"
+        f"[v0][lg_s]overlay={ov_pos}:format=auto,setsar=1[v_lg];"
+    )
+    return ["-i", logo_rel], flt, "[v_lg]"
+
+
 _qsv_ok = None
 RENDER_SECONDS = 600      # one clip's video encode; far beyond normal, so a frozen encoder is stopped, not waited on
 
 
-def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, src_w: int, src_h: int) -> dict:
+def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, src_w: int, src_h: int,
+                style_cfg: dict = None, overlay_cfg: dict = None) -> dict:
     """Writes <name>.mp4, <name>.jpg and <name>.ass into out_dir. Returns file names."""
     out_dir.mkdir(parents=True, exist_ok=True)
     start, end = float(clip["start"]), float(clip["end"])
-    req_layout = clip.get("layout", "blur")
+    style_cfg = style_cfg if isinstance(style_cfg, dict) else (clip.get("style_cfg") if isinstance(clip.get("style_cfg"), dict) else None)
+    overlay_cfg = overlay_cfg if isinstance(overlay_cfg, dict) else (clip.get("overlay_cfg") if isinstance(clip.get("overlay_cfg"), dict) else None)
+    req_layout = (style_cfg or {}).get("layout") or clip.get("layout", "blur")
+    cam_mode = str((style_cfg or {}).get("cam_mode") or "off").lower()
+    cam_source = str((style_cfg or {}).get("cam_source") or "auto").lower()
     shots = clip.get("shots") or []
 
     comp_range = None
@@ -830,10 +1071,11 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
         end = start + comp_dur
 
     framing = {"mode": "wide", "facecam_box": None, "focus_x": 0.5, "face_count": 0}
-    explicit_box = resolve_facecam_box(req_layout, clip.get("facecam_box"))
-    if clip.get("facecam_box") and explicit_box is not None:
+    manual_box = (style_cfg or {}).get("cam_box")
+    explicit_box = resolve_facecam_box(req_layout, manual_box or clip.get("facecam_box"))
+    if (manual_box or clip.get("facecam_box")) and explicit_box is not None and (cam_source == "manual" or not (cam_mode in ("top", "bottom", "corner"))):
         framing = {"mode": "facecam", "facecam_box": explicit_box, "focus_x": 0.5, "face_count": 1}
-    elif not comp_range and (req_layout == "facecam" or req_layout == "multishot"):
+    elif not comp_range and (req_layout in ("facecam", "multishot") or cam_mode in ("top", "bottom", "corner")):
         framing = analyze_clip_framing(src, start, end)
         if framing.get("facecam_box") is not None:
             clip["facecam_box"] = list(framing["facecam_box"])
@@ -841,8 +1083,13 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
     effective_layout = req_layout
     if comp_range:
         effective_layout = "comparison"
-    elif req_layout == "facecam":
-        if framing["mode"] == "facecam" and framing["facecam_box"] is not None:
+    elif cam_mode == "corner":
+        if (framing.get("facecam_box") or explicit_box) is not None:
+            effective_layout = req_layout if req_layout in ("crop", "blur", "zoom") else "crop"
+        elif framing["mode"] == "speaker_crop":
+            effective_layout = "crop"
+    elif req_layout == "facecam" or cam_mode in ("top", "bottom"):
+        if (framing.get("facecam_box") or explicit_box) is not None:
             effective_layout = "facecam"
         elif framing["mode"] == "speaker_crop":
             effective_layout = "crop"
@@ -852,13 +1099,15 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
     if effective_layout == "comparison":
         fg_h, hook_y, cap_y = H, 960, 1520
     else:
-        _, fg_h, hook_y, cap_y = geometry(src_w, src_h, effective_layout)
+        _, fg_h, hook_y, cap_y = geometry(src_w, src_h, effective_layout, cam_mode=(cam_mode if effective_layout == "facecam" or cam_mode == "corner" else ""))
 
     ass = build_ass(
         words, start, end, clip.get("hook", ""), clip.get("style", "bounce"),
         clip.get("highlight_words", []), hook_y, cap_y,
         top_label=str(clip.get("top_label") or ""),
         bottom_label=str(clip.get("bottom_label") or ""),
+        style_cfg=style_cfg,
+        overlay_cfg=overlay_cfg,
     )
     bgm_path = None
     if flags.is_on("PEAKCUT_ASSETS") and clip.get("bgm_path"):
@@ -876,6 +1125,7 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
             focus_x=framing.get("focus_x", 0.5),
             req_layout=req_layout, framing_mode=framing["mode"],
             bgm_path=bgm_path, bgm_vol=bgm_vol, comp_range=comp_range,
+            style_cfg=style_cfg, overlay_cfg=overlay_cfg,
         )
         return res
     finally:
@@ -885,7 +1135,8 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
 def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layout, fg_h, ass: str,
                shots: list = None, src_w: int = 0, src_h: int = 0, facecam_box=None,
                focus_x: float = 0.5, req_layout: str = "", framing_mode: str = "",
-               bgm_path: Path = None, bgm_vol: float = 0.18, comp_range=None) -> dict:
+               bgm_path: Path = None, bgm_vol: float = 0.18, comp_range=None,
+               style_cfg: dict = None, overlay_cfg: dict = None) -> dict:
     global _qsv_ok
     (work / f"{name}.ass").write_text(ass, encoding="utf-8")
     (work / "f").mkdir()
@@ -897,11 +1148,14 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
         bgm_rel = f"bgm{Path(bgm_path).suffix or '.mp3'}"
         shutil.copyfile(bgm_path, work / bgm_rel)
 
+    logo_idx = 2 if bgm_rel else 1
+    logo_in, logo_flt, v_pad = _logo_overlay_filter(work, overlay_cfg, logo_idx)
+
     if comp_range:
         t_top, t_bot, dur = comp_range
-        fc = _comparison_split_filter(t_top, t_bot, dur) + f"[v0]ass={name}.ass:fontsdir=f[v]"
+        fc = _comparison_split_filter(t_top, t_bot, dur) + logo_flt + f"{v_pad}ass={name}.ass:fontsdir=f[v]"
         extra_in, af_complex = _audio_filter_args(bgm_rel, bgm_vol=bgm_vol, trim_audio=(t_top[0], t_top[0] + dur))
-        in_args = ["-i", str(src)] + extra_in
+        in_args = ["-i", str(src)] + extra_in + logo_in
     else:
         dur = end - start
         if layout == "multishot":
@@ -911,11 +1165,11 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
                     rel_shots.append({"start": float(s.get("start", start)) - start,
                                       "end": float(s.get("end", end)) - start,
                                       "type": s.get("type", "wide")})
-            fc = _multishot_filter(rel_shots, fg_h, dur, src_w, src_h, facecam_box=facecam_box, layout=layout, focus_x=focus_x) + f"[v0]ass={name}.ass:fontsdir=f[v]"
+            fc = _multishot_filter(rel_shots, fg_h, dur, src_w, src_h, facecam_box=facecam_box, layout=layout, focus_x=focus_x) + logo_flt + f"{v_pad}ass={name}.ass:fontsdir=f[v]"
         else:
-            fc = _filter(layout, fg_h, facecam_box=facecam_box, focus_x=focus_x, src_w=src_w or 1920, src_h=src_h or 1080) + f"[v0]ass={name}.ass:fontsdir=f[v]"
+            fc = _filter(layout, fg_h, facecam_box=facecam_box, focus_x=focus_x, src_w=src_w or 1920, src_h=src_h or 1080, style_cfg=style_cfg) + logo_flt + f"{v_pad}ass={name}.ass:fontsdir=f[v]"
         extra_in, af_complex = _audio_filter_args(bgm_rel, bgm_vol=bgm_vol)
-        in_args = ["-ss", f"{start:.2f}", "-t", f"{dur:.2f}", "-i", str(src)] + extra_in
+        in_args = ["-ss", f"{start:.2f}", "-t", f"{dur:.2f}", "-i", str(src)] + extra_in + logo_in
 
     if af_complex:
         fc = fc + ";" + af_complex

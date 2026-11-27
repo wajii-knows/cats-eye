@@ -404,7 +404,7 @@ def run_all_tests():
         ai_file.write_text('{"provider": "gemini", "key": "SUPER_SECRET_AI_API_KEY"}', encoding="utf-8")
 
         # Run Colab checkpoint
-        conn = sqlite3.connect(str(mgr.work_dir / "peakcut.db"))
+        conn = sqlite3.connect(str(mgr.work_dir / "catseye.db"))
         conn.execute("CREATE TABLE t (id INT);")
         conn.commit()
         conn.close()
@@ -440,7 +440,7 @@ def run_all_tests():
             try:
                 mgr_fail.start()
             except RuntimeError as e:
-                failed_startup = "PEAKCUT_OWNER_PASSWORD is required" in str(e)
+                failed_startup = "OWNER_PASSWORD is required" in str(e)
             check("Server startup fails when COLAB_MODE=True and OWNER_PASSWORD empty", failed_startup)
 
             # Valid password startup

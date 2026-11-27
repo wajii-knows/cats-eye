@@ -1,4 +1,4 @@
-# Working on PeakCut
+# Working on Cat's Eye
 
 A short map for contributors and AI coding assistants.
 
@@ -9,7 +9,7 @@ A short map for contributors and AI coding assistants.
 - Tests: `python tests/run.py`. It starts a throwaway copy on a spare port with an empty data folder. Run it
   before and after any change to `studio/`. No keys needed.
 - To try a risky change by hand without touching real data:
-  `PEAKCUT_DATA=<temp folder> PEAKCUT_PORT=8766 python -m studio.server`.
+  `CATSEYE_DATA=<temp folder> CATSEYE_PORT=8766 python -m studio.server` (legacy `PEAKCUT_*` vars also work).
 
 ## Where things are
 

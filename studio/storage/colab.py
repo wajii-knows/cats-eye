@@ -34,7 +34,7 @@ class ColabManager:
     ):
         self.work_dir = Path(work_dir or config.WORK_DIR).resolve()
         self.durable_dir = Path(durable_dir or config.DURABLE_DIR).resolve()
-        self.session_id = session_id or os.environ.get("PEAKCUT_COLAB_SESSION_ID") or f"colab-{int(time.time())}-{uuid.uuid4().hex[:6]}"
+        self.session_id = session_id or config.env("CATSEYE_COLAB_SESSION_ID") or f"colab-{int(time.time())}-{uuid.uuid4().hex[:6]}"
         self.boot_time = time.time()
 
         self.durable_store: DurableStore = (
@@ -42,7 +42,8 @@ class ColabManager:
         )
         self.lease = SessionLease(self.durable_dir, session_id=self.session_id)
 
-        work_db = self.work_dir / "peakcut.db"
+        old_db, new_db = self.work_dir / "peakcut.db", self.work_dir / "catseye.db"
+        work_db = old_db if old_db.exists() and not new_db.exists() else new_db
         self.db_checkpoint_mgr = DatabaseCheckpointManager(
             work_db_path=work_db,
             durable_store=self.durable_store,
@@ -61,7 +62,7 @@ class ColabManager:
             return
 
         if not config.OWNER_PASSWORD:
-            raise RuntimeError("PEAKCUT_OWNER_PASSWORD is required when PEAKCUT_COLAB is enabled.")
+            raise RuntimeError("CATSEYE_OWNER_PASSWORD is required when CATSEYE_COLAB is enabled (PEAKCUT_OWNER_PASSWORD also accepted).")
 
         # Ensure directories exist
         self.work_dir.mkdir(parents=True, exist_ok=True)
@@ -72,7 +73,7 @@ class ColabManager:
         self.lease.start_heartbeat()
 
         # 2. Checkpoint Restore if DB doesn't exist locally
-        work_db = self.work_dir / "peakcut.db"
+        work_db = self.db_checkpoint_mgr.work_db_path
         if not work_db.exists() or work_db.stat().st_size == 0:
             restored = self.db_checkpoint_mgr.restore_latest_checkpoint()
             if restored:

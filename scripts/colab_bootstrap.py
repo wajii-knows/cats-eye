@@ -79,7 +79,7 @@ def sync_models(work_models_dir: Path, durable_models_dir: Path) -> None:
 def get_owner_password() -> tuple[str, bool]:
     """Get owner password from env, Colab secrets, or generate a new one.
     Returns (password, generated_bool)."""
-    pw = os.environ.get("PEAKCUT_OWNER_PASSWORD", "").strip()
+    pw = (os.environ.get("CATSEYE_OWNER_PASSWORD") or os.environ.get("PEAKCUT_OWNER_PASSWORD") or "").strip()
     if pw:
         return pw, False
 
@@ -87,7 +87,7 @@ def get_owner_password() -> tuple[str, bool]:
     try:
         from google.colab import userdata  # type: ignore
 
-        pw = (userdata.get("PEAKCUT_OWNER_PASSWORD") or userdata.get("CATS_EYE_PASSWORD") or "").strip()
+        pw = (userdata.get("CATSEYE_OWNER_PASSWORD") or userdata.get("PEAKCUT_OWNER_PASSWORD") or userdata.get("CATS_EYE_PASSWORD") or "").strip()
         if pw:
             return pw, False
     except Exception:
@@ -97,7 +97,7 @@ def get_owner_password() -> tuple[str, bool]:
     pw = secrets.token_hex(8)
     print("\n" + "=" * 60)
     print(f"  [SECURITY] One-time Cat's Eye Owner Password: {pw}")
-    print("  Set PEAKCUT_OWNER_PASSWORD in Colab Secrets (key icon) so it isn't printed in output.")
+    print("  Set CATSEYE_OWNER_PASSWORD in Colab Secrets (key icon) so it isn't printed in output.")
     print("=" * 60 + "\n", flush=True)
     return pw, True
 
@@ -118,9 +118,9 @@ def main() -> None:
     print(f"========================================================\n", flush=True)
 
     # Set Colab flags
-    os.environ["PEAKCUT_COLAB"] = "1"
-    os.environ.setdefault("PEAKCUT_VIRAL_V2", "1")
-    os.environ["PEAKCUT_PORT"] = str(args.port)
+    os.environ["CATSEYE_COLAB"] = "1"
+    os.environ.setdefault("CATSEYE_VIRAL_V2", "1")
+    os.environ["CATSEYE_PORT"] = str(args.port)
 
     # Determine directories
     if in_colab:
@@ -130,8 +130,8 @@ def main() -> None:
         work_dir = Path(args.work_dir or ROOT / "data" / "colab_work")
         durable_dir = Path(args.durable_dir or ROOT / "data" / "colab_durable")
 
-    os.environ["PEAKCUT_WORK_DIR"] = str(work_dir)
-    os.environ["PEAKCUT_DURABLE_DIR"] = str(durable_dir)
+    os.environ["CATSEYE_WORK_DIR"] = str(work_dir)
+    os.environ["CATSEYE_DURABLE_DIR"] = str(durable_dir)
 
     # Mount Drive
     if in_colab:
@@ -146,10 +146,10 @@ def main() -> None:
 
     # Password
     pw, pw_generated = get_owner_password()
-    os.environ["PEAKCUT_OWNER_PASSWORD"] = pw
+    os.environ["CATSEYE_OWNER_PASSWORD"] = pw
 
     if args.force_lease:
-        os.environ["PEAKCUT_FORCE_LEASE"] = "1"
+        os.environ["CATSEYE_FORCE_LEASE"] = "1"
 
     # Import studio modules after env vars configured
     from studio import config
@@ -160,7 +160,7 @@ def main() -> None:
         print("  Error: Could not initialize ColabManager.")
         sys.exit(1)
 
-    os.environ["PEAKCUT_COLAB_SESSION_ID"] = mgr.session_id
+    os.environ["CATSEYE_COLAB_SESSION_ID"] = mgr.session_id
 
     try:
         print("  Acquiring session lease and verifying durable checkpoints...", flush=True)
@@ -196,7 +196,7 @@ def main() -> None:
             print("\n" + "*" * 60)
             print("  OPEN CAT'S EYE IN YOUR BROWSER:")
             print(f"  {proxy_url}")
-            pw_hint = f"{pw} (one-time generated)" if pw_generated else "<set via PEAKCUT_OWNER_PASSWORD>"
+            pw_hint = f"{pw} (one-time generated)" if pw_generated else "<set via CATSEYE_OWNER_PASSWORD>"
             print(f"  Password: {pw_hint}")
             print("*" * 60 + "\n", flush=True)
         except Exception:

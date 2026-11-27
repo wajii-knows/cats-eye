@@ -37,17 +37,31 @@ FLAG_DESCRIPTIONS: Dict[str, str] = {
 _overrides: Dict[str, bool] = {}
 
 
+def _aliases(name: str) -> tuple[str, ...]:
+    if name.startswith("PEAKCUT_"):
+        return (name, "CATSEYE_" + name[8:])
+    if name.startswith("CATSEYE_"):
+        return (name, "PEAKCUT_" + name[8:])
+    return (name,)
+
+
 def is_on(name: str) -> bool:
     """Return whether a feature flag is enabled.
 
-    Overrides take precedence, followed by environment variables, and finally default (False).
+    Overrides take precedence, followed by environment variables (CATSEYE_* or PEAKCUT_*), and finally default (False).
     """
-    if name in _overrides:
-        return _overrides[name]
-    val = os.environ.get(name)
-    if val is not None:
-        return val.strip().lower() in ("1", "true", "yes", "on")
-    return FLAG_DEFAULTS.get(name, False)
+    names = _aliases(name)
+    for n in names:
+        if n in _overrides:
+            return _overrides[n]
+    for n in names:
+        val = os.environ.get(n)
+        if val is not None:
+            return val.strip().lower() in ("1", "true", "yes", "on")
+    for n in names:
+        if n in FLAG_DEFAULTS:
+            return FLAG_DEFAULTS[n]
+    return False
 
 
 def all_flags() -> Dict[str, bool]:
@@ -60,10 +74,11 @@ def override(name: str, value: Optional[bool]) -> None:
 
     Pass value=None to remove an override.
     """
-    if value is None:
-        _overrides.pop(name, None)
-    else:
-        _overrides[name] = bool(value)
+    for n in _aliases(name):
+        if value is None:
+            _overrides.pop(n, None)
+        else:
+            _overrides[n] = bool(value)
 
 
 def reset_overrides() -> None:

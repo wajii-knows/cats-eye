@@ -6,7 +6,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import config, ctx
+from . import brain, config, ctx
 
 
 def _root() -> Path:
@@ -14,7 +14,8 @@ def _root() -> Path:
 
 _lock = threading.RLock()
 
-DEFAULTS = {"name": "", "channel": "", "style": "bounce", "layout": "blur", "min_len": 15, "max_len": 35,
+DEFAULTS = {"name": "", "channel": "", "style": "bounce", "style_id": "", "language": "auto", "campaign_id": "",
+            "layout": "blur", "min_len": 15, "max_len": 35,
             "max_clips": 6, "min_score": 80, "auto_watch": False, "buffer_min": 20, "live_per_hour": 4, "ai_every_min": 3, "ai_only_on_spike": True, "auto_jump_pct": 60,
             "plan": "free", "decide_mode": "both", "must_clip_min": 0, "min_gap_min": 2,
             "trigger_words": "clip that, clip it, what the fuck, no way bro, oh my god, did you see that, wasted, busted, bhaisahab, ye kya tha, arey bhai, khatam",
@@ -73,6 +74,11 @@ def _clean(data: dict) -> dict:
             v = v if v in ("both", "either") else "both"
         elif k == "privacy":
             v = v if v in ("public", "unlisted", "private") else "public"
+        elif k == "language":
+            lang = str(v).strip().lower()
+            v = lang if lang in brain.CAPTION_LANGUAGES else "auto"
+        elif k in ("style_id", "campaign_id"):
+            v = str(v).strip()[:60]
         else:
             v = str(v).strip()[:300]
         out[k] = v
